@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minh Minh — Pâtisseries sèches maison</title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --surface: #ffffff;
+      --ink: #2b2118;
+      --muted: #6b5b4b;
+      --accent: #9c5a3c;
+      --accent-dark: #7a4228;
+      --border: #e6dcd0;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    a {
+      color: var(--accent-dark);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-size: 0.95rem;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem;
+    }
+
+    .hero {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      margin-bottom: 0.75rem;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      max-width: 640px;
+      margin: 0 auto 1.5rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #ffffff;
+      padding: 0.8rem 1.5rem;
+      border-radius: 999px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--accent-dark);
+      text-decoration: none;
+    }
+
+    h2 {
+      font-size: 1.6rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      background-color: #efe5d8;
+    }
+
+    .card-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .price {
+      font-weight: 700;
+      color: var(--accent-dark);
+      white-space: nowrap;
+    }
+
+    .meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .card-desc {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      flex: 1;
+    }
+
+    .allergens {
+      font-size: 0.82rem;
+      background-color: #fdf6ee;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      color: var(--ink);
+    }
+
+    .box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background-color: #fff;
+      color: var(--ink);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    .status-msg {
+      margin-top: 0.9rem;
+      font-size: 0.92rem;
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    footer {
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.25rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .legal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-top: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <nav class="nav">
+      <a href="#" class="brand">Minh Minh</a>
+      <div class="nav-links">
+        <a href="#catalogue">Catalogue</a>
+        <a href="#infos">Infos &amp; Allergènes</a>
+        <a href="#commande">Commander</a>
+        <a href="#mentions">Mentions légales</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Pâtisseries sèches maison chez Minh Minh</h1>
+      <p>
+        Sablés, cookies et cakes de voyage préparés en petites séries artisanales autour de Rennes.
+        Des recettes gourmandes de conservation, pensées pour le partage et le goûter.
+      </p>
+      <a href="#commande" class="btn">Passer une demande de commande</a>
+    </section>
+
+    <section id="catalogue">
+      <h2>Nos pâtisseries sèches</h2>
+      <div class="grid">
+        <article class="card">
+          <img src="images/sables.jpg" alt="Sablés pur beurre maison Minh Minh" />
+          <div class="card-body">
+            <div class="card-top">
+              <h3 class="card-title">Sablés Vanille &amp; Beurre</h3>
+              <span class="price">6,50 €</span>
+            </div>
+            <div class="meta">Sachet de 180 g • DDM : 4 semaines</div>
+            <p class="card-desc">
+              Biscuits fondants et croustillants à la gousse de vanille, parfaits avec un café ou un thé.
+            </p>
+            <div class="allergens">
+              <strong>Allergènes :</strong> Gluten (blé), Lait, Œufs. Traces possibles : fruits à coque.
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="images/cookies.jpg" alt="Cookies pépites de chocolat noir Minh Minh" />
+          <div class="card-body">
+            <div class="card-top">
+              <h3 class="card-title">Cookies Chocolat Noir</h3>
+              <span class="price">7,50 €</span>
+            </div>
+            <div class="meta">Sachet de 200 g (4 pièces) • DDM : 3 semaines</div>
+            <p class="card-desc">
+              Cœur moelleux et bords dorés, généreusement garnis de pépites de chocolat noir et fleur de sel.
+            </p>
+            <div class="allergens">
+              <strong>Allergènes :</strong> Gluten (blé), Lait, Œufs. Traces possibles : soja, fruits à coque.
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="images/cakes.jpg" alt="Cake marbré de voyage maison Minh Minh" />
+          <div class="card-body">
+            <div class="card-top">
+              <h3 class="card-title">Cake Marbré de Voyage</h3>
+              <span class="price">11,00 €</span>
+            </div>
+            <div class="meta">Pièce de 400 g • DDM : 2 semaines</div>
+            <p class="card-desc">
+              Un grand classique moelleux alliant douceur vanillée et cacao, conçu pour se conserver à température ambiante.
+            </p>
+            <div class="allergens">
+              <strong>Allergènes :</strong> Gluten (blé), Lait, Œufs. Traces possibles : fruits à coque.
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="infos" class="box">
+      <h2>Conservation, retrait et 14 allergènes majeurs</h2>
+      <p style="margin-bottom: 0.75rem;">
+        Toutes les créations <strong>Minh Minh</strong> sont des pâtisseries sèches à conserver à l'abri de la chaleur et de l'humidité, dans leur emballage fermé, jusqu'à la Date de Durabilité Minimale (DDM) indiquée sur l'étiquette.
+      </p>
+      <p style="margin-bottom: 0.75rem;">
+        <strong>Retrait &amp; vente :</strong> retrait sur rendez-vous à [Votre quartier / commune, ex. Rennes] ou remise en main propre sur [Marché / point de retrait]. Paiement sur place (espèces / carte / lien de paiement) ou selon confirmation de commande.
+      </p>
+      <p class="meta" style="margin-bottom: 0;">
+        <strong>Information allergènes :</strong> les produits contiennent ou peuvent contenir des allergènes réglementaires (gluten, crustacés, œufs, poissons, arachides, soja, lait, fruits à coque, céleri, moutarde, sésame, anhydride sulfureux et sulfites, lupin, mollusques). Contactez-nous avant commande en cas d'allergie sévère.
+      </p>
+    </section>
+
+    <section id="commande" class="box">
+      <h2>Demande de commande</h2>
+      <p style="color: var(--muted); margin-bottom: 0.5rem;">
+        Remplissez ce formulaire pour réserver vos sachets. Votre commande est confirmée après échange par e-mail ou téléphone.
+      </p>
+
+      <!-- Astuce GitHub Pages : remplacez l'action par l'URL d'un service gratuit comme Formspree ou Tally si vous voulez recevoir les réponses sans ouvrir la messagerie -->
+      <form id="orderForm" class="form-grid">
+        <div>
+          <label for="name">Nom / Prénom *</label>
+          <input id="name" name="name" type="text" required placeholder="Camille Martin" />
+        </div>
+
+        <div>
+          <label for="email">E-mail ou téléphone *</label>
+          <input id="email" name="email" type="text" required placeholder="camille@exemple.fr" />
+        </div>
+
+        <div>
+          <label for="product">Produit souhaité *</label>
+          <select id="product" name="product" required>
+            <option value="Sablés Vanille & Beurre (6,50 €)">Sablés Vanille &amp; Beurre (6,50 €)</option>
+            <option value="Cookies Chocolat Noir (7,50 €)">Cookies Chocolat Noir (7,50 €)</option>
+            <option value="Cake Marbré de Voyage (11,00 €)">Cake Marbré de Voyage (11,00 €)</option>
+            <option value="Assortiment personnalisé">Assortiment personnalisé</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="qty">Quantité *</label>
+          <input id="qty" name="qty" type="number" min="1" value="1" required />
+        </div>
+
+        <div>
+          <label for="pickupDate">Date de retrait souhaitée *</label>
+          <input id="pickupDate" name="pickupDate" type="date" required />
+        </div>
+
+        <div>
+          <label for="pickupPlace">Mode / lieu de retrait</label>
+          <input id="pickupPlace" name="pickupPlace" type="text" placeholder="Retrait sur rendez-vous — Rennes" />
+        </div>
+
+        <div class="form-full">
+          <label for="notes">Précisions (allergies, message, coffret cadeau)</label>
+          <textarea id="notes" name="notes" placeholder="Indiquez ici vos éventuelles questions ou précisions..."></textarea>
+        </div>
+
+        <div class="form-full">
+          <button type="submit" class="btn">Envoyer la demande</button>
+          <p id="formStatus" class="status-msg" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer id="mentions">
+    <div class="footer-inner">
+      <strong>Mentions légales — Minh Minh</strong>
+      <div class="legal-grid">
+        <div>
+          <strong>Éditeur du site :</strong><br />
+          [Votre Prénom et Nom], entrepreneur individuel (micro-entreprise)<br />
+          Nom commercial : Minh Minh<br />
+          Adresse : [Votre adresse professionnelle à Rennes]<br />
+          Contact : [votre.email@exemple.fr] — [06 00 00 00 00]
+        </div>
+        <div>
+          <strong>Immatriculation &amp; activité :</strong><br />
+          SIRET : [Votre numéro SIRET à 14 chiffres]<br />
+          Activité : Fabrication de biscuits, biscottes et pâtisseries de conservation (pâtisserie sèche).<br />
+          Déclaration sanitaire effectuée auprès de la DDPP.
+        </div>
+        <div>
+          <strong>Hébergement &amp; données :</strong><br />
+          Hébergeur : GitHub, Inc., 88 Colin P. Kelly Jr. St, San Francisco, CA 94107, États-Unis.<br />
+          Les informations saisies dans le formulaire servent uniquement au traitement de votre commande.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const form = document.getElementById("orderForm");
+    const statusEl = document.getElementById("formStatus");
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const data = new FormData(form);
+      const name = data.get("name");
+      const product = data.get("product");
+      const qty = data.get("qty");
+      const pickupDate = data.get("pickupDate");
+
+      const subject = encodeURIComponent(`Commande Minh Minh — ${name}`);
+      const body = encodeURIComponent(
+        `Bonjour Minh Minh,\n\nJe souhaite commander :\n- Produit : ${product}\n- Quantité : ${qty}\n- Date souhaitée : ${pickupDate}\n- Retrait : ${data.get("pickupPlace") || "À convenir"}\n- Contact : ${data.get("email")}\n- Notes : ${data.get("notes") || "Aucune"}`
+      );
+
+      // Remplacez l'adresse ci-dessous par votre vraie adresse e-mail ou branchez un endpoint Formspree / Tally
+      window.location.href = `mailto:votre.email@exemple.fr?subject=${subject}&body=${body}`;
+      statusEl.textContent = "Votre client e-mail va s'ouvrir avec le récapitulatif de votre demande.";
+    });
+  </script>
+</body>
+</html>
