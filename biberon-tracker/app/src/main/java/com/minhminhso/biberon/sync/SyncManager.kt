@@ -131,7 +131,7 @@ class SyncManager(
         return pulled
     }
 
-    private fun docToFeed(doc: com.google.firebase.firestore.QueryDocumentSnapshot, uuid: String): Feed? {
+    private fun docToFeed(doc: com.google.firebase.firestore.DocumentSnapshot, uuid: String): Feed? {
         val timestamp = (doc.getLong("timestamp") ?: return null)
         val amount = (doc.getLong("amountMl") ?: 0L).toInt()
         val note = doc.getString("note") ?: ""

@@ -77,7 +77,7 @@ class MainActivity : AppCompatActivity() {
 
     private val exactAlarmLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            refreshReminderStatus(adapter.currentList.firstOrNull())
+            refreshReminderStatus(currentFeeds.firstOrNull())
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
