@@ -90,11 +90,12 @@ object CsvHelper {
     private fun detectType(text: String): FeedType? {
         val t = text.lowercase(Locale.ROOT)
         return when {
-            containsAny(t, "tirage", "tiré", "tire", "tirer", "pump", "exprim") -> FeedType.PUMPED
+            containsAny(t, "tirage", "tiré", "tire", "tirer", "pump", "exprim", "les deux", "les 2") ->
+                FeedType.PUMPED
             containsAny(t, "couche", "diaper", "pipi", "selles", "caca", "sale", "mouill", "wet", "soiled") ->
                 FeedType.DIAPER
             containsAny(t, "sommeil", "sieste", "sleep", "dodo", "endorm") -> FeedType.SLEEP
-            containsAny(t, "maternel", "allaitement", "sein", "breast", "tétée", "tetee", "nursing", "les deux", "mixte", "mixed", "both") ->
+            containsAny(t, "maternel", "allaitement", "sein", "breast", "tétée", "tetee", "nursing", "mixte", "mixed") ->
                 FeedType.BREAST_MILK
             containsAny(t, "artificiel", "formule", "formula", "poudre", "préparation", "preparation", "industriel", "biberon") ->
                 FeedType.FORMULA

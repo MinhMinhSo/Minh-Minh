@@ -131,9 +131,9 @@ class CsvHelperTest {
         assertEquals("formule", feeds[0].note)
         assertEquals(FeedType.BREAST_MILK, feeds[1].type)
         assertEquals(60, feeds[1].amountMl)
-        assertEquals(FeedType.BREAST_MILK, feeds[2].type)
+        assertEquals(FeedType.PUMPED, feeds[2].type)
         assertEquals(80, feeds[2].amountMl)
-        assertEquals(FeedType.BREAST_MILK, feeds[3].type)
+        assertEquals(FeedType.PUMPED, feeds[3].type)
         assertEquals(0, feeds[3].amountMl)
     }
 }
