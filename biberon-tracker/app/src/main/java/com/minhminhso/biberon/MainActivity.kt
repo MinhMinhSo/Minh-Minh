@@ -209,7 +209,7 @@ class MainActivity : AppCompatActivity() {
         if (diapers.isNotEmpty()) {
             val byState = diapers.groupBy { it.note }
                 .entries
-                .joinToString(", ") { "${it.key.lowercase()} ${it.size}" }
+                .joinToString(", ") { "${it.key.lowercase()} ${it.value}" }
                 .ifEmpty { "${diapers.size} couche(s)" }
             parts.add("🧷 ${diapers.size} ${getString(R.string.unit_diapers)} ($byState)")
         }

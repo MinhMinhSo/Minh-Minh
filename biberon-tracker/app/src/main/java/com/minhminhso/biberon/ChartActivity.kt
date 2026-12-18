@@ -91,6 +91,7 @@ class ChartActivity : AppCompatActivity() {
         val colorBreast = ContextCompat.getColor(this, R.color.chart_breast)
         val colorPumped = ContextCompat.getColor(this, R.color.chart_pumped)
         val colorDiaper = ContextCompat.getColor(this, R.color.chart_diaper)
+        val colorSleep = ContextCompat.getColor(this, R.color.chart_sleep)
 
         val chartDays = days.map { day ->
             val segments = when (filter) {
@@ -103,6 +104,7 @@ class ChartActivity : AppCompatActivity() {
                 FeedType.BREAST_MILK -> listOf(ChartSegment(day.breastMilk, colorBreast))
                 FeedType.PUMPED -> listOf(ChartSegment(day.pumped, colorPumped))
                 FeedType.DIAPER -> listOf(ChartSegment(day.diaperCount, colorDiaper))
+                FeedType.SLEEP -> listOf(ChartSegment(day.sleepMinutes, colorSleep))
             }
             ChartDay(day.dayStart, segments)
         }
@@ -115,12 +117,17 @@ class ChartActivity : AppCompatActivity() {
                 FeedType.BREAST_MILK -> day.breastMilk
                 FeedType.PUMPED -> day.pumped
                 FeedType.DIAPER -> day.diaperCount
+                FeedType.SLEEP -> day.sleepMinutes
             }
         }
         val stats = VolumeAggregator.stats(values)
         binding.textStats.text = getString(R.string.chart_stats, stats.average, stats.min, stats.max)
 
-        val unitRes = if (filter == FeedType.DIAPER) R.string.unit_times else R.string.unit_ml
+        val unitRes = when (filter) {
+            FeedType.DIAPER -> R.string.unit_times
+            FeedType.SLEEP -> R.string.unit_min
+            else -> R.string.unit_ml
+        }
         binding.textChartUnit.setText(unitRes)
 
         binding.textChartTitle.text = when (filter) {
@@ -129,6 +136,7 @@ class ChartActivity : AppCompatActivity() {
             FeedType.BREAST_MILK -> getString(R.string.type_breast)
             FeedType.PUMPED -> getString(R.string.type_pumped)
             FeedType.DIAPER -> getString(R.string.type_diaper)
+            FeedType.SLEEP -> getString(R.string.type_sleep)
         }
 
         if (days.isNotEmpty()) {
