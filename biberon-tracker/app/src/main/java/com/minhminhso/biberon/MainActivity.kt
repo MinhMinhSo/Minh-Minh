@@ -33,7 +33,6 @@ import com.minhminhso.biberon.data.Formats
 import com.minhminhso.biberon.data.SleepTracker
 import com.minhminhso.biberon.databinding.ActivityMainBinding
 import com.minhminhso.biberon.databinding.DialogAddFeedBinding
-import com.minhminhso.biberon.databinding.DialogImportBinding
 import com.minhminhso.biberon.databinding.DialogReminderBinding
 import com.minhminhso.biberon.reminder.ReminderScheduler
 import com.minhminhso.biberon.sync.SyncManager
@@ -56,17 +55,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var adapter: FeedAdapter
 
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-    private var pendingImportUri: Uri? = null
     private var currentFeeds: List<Feed> = emptyList()
     private var historyFilter: FeedType? = null
     private lateinit var syncManager: SyncManager
 
     private val importCsvLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            uri?.let {
-                pendingImportUri = it
-                showImportTypeDialog()
-            }
+            uri?.let { importFrom(it, FeedType.FORMULA) }
         }
 
     private val exportCsvLauncher =
@@ -444,26 +439,6 @@ class MainActivity : AppCompatActivity() {
             binding.textSleepStatus.visibility = View.GONE
             binding.textQuickSleepLabel.text = getString(R.string.quick_sleep)
         }
-    }
-
-    private fun showImportTypeDialog() {
-        val uri = pendingImportUri ?: return
-        val dialogBinding = DialogImportBinding.inflate(layoutInflater)
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.import_type_title)
-            .setView(dialogBinding.root)
-            .setPositiveButton(R.string.menu_import) { _, _ ->
-                val type = when (dialogBinding.importRadioGroup.checkedRadioButtonId) {
-                    R.id.import_radio_breast -> FeedType.BREAST_MILK
-                    R.id.import_radio_pumped -> FeedType.PUMPED
-                    R.id.import_radio_diaper -> FeedType.DIAPER
-                    else -> FeedType.FORMULA
-                }
-                importFrom(uri, type)
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
     }
 
     private fun showReminderDialog() {

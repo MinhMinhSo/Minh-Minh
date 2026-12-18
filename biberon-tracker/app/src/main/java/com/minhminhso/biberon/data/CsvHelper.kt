@@ -4,10 +4,16 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 object CsvHelper {
 
-    data class ParsedFeed(val timestamp: Long, val amountMl: Int, val note: String)
+    data class ParsedFeed(
+        val timestamp: Long,
+        val amountMl: Int,
+        val note: String,
+        val type: FeedType? = null
+    )
 
     private val DATE_FORMATS = listOf(
         "yyyy-MM-dd'T'HH:mm:ss",
@@ -29,20 +35,62 @@ object CsvHelper {
             val line = raw.trim()
             if (line.isEmpty()) return@forEach
             val delimiter = if (line.contains(';')) ';' else ','
-            val fields = splitCsv(line, delimiter)
-            val timestamp = parseTimestamp(fields.firstOrNull()?.trim().orEmpty(), zone)
-            if (timestamp == null) {
-                return@forEach
+            val fields = splitCsv(line, delimiter).map { it.trim() }
+            if (fields.isEmpty()) return@forEach
+
+            var timestamp: Long? = null
+            var dateIndex = -1
+            for ((index, field) in fields.withIndex()) {
+                val parsed = parseTimestamp(field, zone)
+                if (parsed != null) {
+                    timestamp = parsed
+                    dateIndex = index
+                    break
+                }
             }
-            val amount = fields.getOrNull(1)
-                ?.filter { it.isDigit() }
-                ?.takeIf { it.isNotEmpty() }
-                ?.toIntOrNull() ?: 0
-            val note = fields.getOrNull(2)?.trim().orEmpty()
-            results.add(ParsedFeed(timestamp, amount, note))
+            val millis = timestamp ?: return@forEach
+
+            val last = fields.last()
+            val typeFirst = detectType(fields.first())
+            val typeLast = detectType(last)
+            val type = when {
+                typeFirst == FeedType.DIAPER || typeFirst == FeedType.SLEEP -> typeFirst
+                typeLast != null -> typeLast
+                typeFirst != null -> typeFirst
+                else -> null
+            }
+
+            val amount = QUANTITY.find(last)?.value?.toIntOrNull()
+                ?: fields.filterIndexed { i, _ -> i != dateIndex }
+                    .firstNotNullOfOrNull { QUANTITY.find(it)?.value?.toIntOrNull() }
+                ?: 0
+            val note = last.replace(LEADING_QUANTITY, "").replace(TRAILING_QUANTITY, "").trim()
+
+            results.add(ParsedFeed(millis, amount, note, type))
         }
         return results
     }
+
+    private val QUANTITY = Regex("\\d+")
+    private val LEADING_QUANTITY = Regex("^\\s*\\d+\\s*(ml|min|h)?\\s*", RegexOption.IGNORE_CASE)
+    private val TRAILING_QUANTITY = Regex("\\s*\\d+\\s*(ml|min)?\\s*$", RegexOption.IGNORE_CASE)
+
+    private fun detectType(text: String): FeedType? {
+        val t = text.lowercase(Locale.ROOT)
+        return when {
+            containsAny(t, "tirage", "tiré", "tire", "tirer", "pump", "exprim") -> FeedType.PUMPED
+            containsAny(t, "couche", "diaper", "pipi", "selles", "caca") -> FeedType.DIAPER
+            containsAny(t, "sommeil", "sieste", "sleep", "dodo", "endorm") -> FeedType.SLEEP
+            containsAny(t, "maternel", "allaitement", "sein", "breast", "tétée", "tetee", "nursing") ->
+                FeedType.BREAST_MILK
+            containsAny(t, "artificiel", "poudre", "formula", "préparation", "preparation", "industriel", "biberon") ->
+                FeedType.FORMULA
+            else -> null
+        }
+    }
+
+    private fun containsAny(text: String, vararg keywords: String): Boolean =
+        keywords.any { text.contains(it) }
 
     fun toCsv(feeds: List<Feed>, zone: ZoneId = ZoneId.systemDefault()): String {
         val sb = StringBuilder("date;quantite_ml;note\n")

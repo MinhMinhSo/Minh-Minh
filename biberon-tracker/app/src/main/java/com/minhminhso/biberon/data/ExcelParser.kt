@@ -85,13 +85,7 @@ object ExcelParser {
             if (sheet != null) {
                 for (r in 0 until sheet.rows) {
                     val cells = sheet.getRow(r)
-                    lines.add(
-                        listOf(
-                            cellToText(cells.getOrNull(0)),
-                            cells.getOrNull(1)?.contents?.trim(),
-                            cells.getOrNull(2)?.contents?.trim()
-                        ).joinToString(";") { escapeCsv(it) }
-                    )
+                    lines.add(cells.map { cellToText(it) }.joinToString(";") { escapeCsv(it) })
                 }
             }
             CsvHelper.parse(lines.joinToString("\n"))

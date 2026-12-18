@@ -77,8 +77,6 @@
     <string name="unit_min">min</string>
     <string name="sleep_summary">😴 A dormi %1$s, %2$d fois</string>
 
-    <string name="import_type_title">Contenu du CSV</string>
-    <string name="import_type_help">Le fichier importé contient des données de quel type ?</string>
 
     <string name="chart_subtitle">Volumes par jour sur les 14 derniers jours</string>
     <string name="chart_no_data">Pas encore de données</string>

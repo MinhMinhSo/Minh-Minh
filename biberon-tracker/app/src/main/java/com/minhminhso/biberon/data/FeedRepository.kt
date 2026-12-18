@@ -33,7 +33,7 @@ class FeedRepository(private val dao: FeedDao) {
                         timestamp = item.timestamp,
                         amountMl = item.amountMl,
                         note = item.note,
-                        type = type,
+                        type = item.type ?: type,
                         uuid = UUID.randomUUID().toString(),
                         author = author
                     )
