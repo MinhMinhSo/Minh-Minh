@@ -20,6 +20,8 @@ object CsvHelper {
         "yyyy-MM-dd HH:mm:ss",
         "yyyy-MM-dd'T'HH:mm",
         "yyyy-MM-dd HH:mm",
+        "yyyy-MM-dd, HH:mm:ss",
+        "yyyy-MM-dd, HH:mm",
         "dd/MM/yyyy HH:mm:ss",
         "dd/MM/yyyy HH:mm",
         "dd/MM/yy HH:mm",
@@ -38,21 +40,19 @@ object CsvHelper {
             val fields = splitCsv(line, delimiter).map { it.trim() }
             if (fields.isEmpty()) return@forEach
 
-            var timestamp: Long? = null
-            var dateIndex = -1
-            for ((index, field) in fields.withIndex()) {
-                val parsed = parseTimestamp(field, zone)
-                if (parsed != null) {
-                    timestamp = parsed
-                    dateIndex = index
-                    break
-                }
-            }
-            val millis = timestamp ?: return@forEach
+            val parsedDates = fields.map { parseTimestamp(it, zone) }
+            val dateIndex = parsedDates.indexOfFirst { it != null }
+            val millis = parsedDates.getOrNull(dateIndex) ?: return@forEach
 
-            val last = fields.last()
+            if (SKIP_KEYWORDS.any { fields.first().lowercase(Locale.ROOT).contains(it) }) {
+                return@forEach
+            }
+
+            val contentFields = fields.filterIndexed { i, f -> f.isNotEmpty() && parsedDates[i] == null }
+            val info = contentFields.lastOrNull().orEmpty()
+
             val typeFirst = detectType(fields.first())
-            val typeLast = detectType(last)
+            val typeLast = detectType(info)
             val type = when {
                 typeFirst == FeedType.DIAPER || typeFirst == FeedType.SLEEP -> typeFirst
                 typeLast != null -> typeLast
@@ -60,16 +60,28 @@ object CsvHelper {
                 else -> null
             }
 
-            val amount = QUANTITY.find(last)?.value?.toIntOrNull()
-                ?: fields.filterIndexed { i, _ -> i != dateIndex }
-                    .firstNotNullOfOrNull { QUANTITY.find(it)?.value?.toIntOrNull() }
+            val amount = QUANTITY.find(info)?.value?.toIntOrNull()
+                ?: contentFields.firstNotNullOfOrNull { QUANTITY.find(it)?.value?.toIntOrNull() }
                 ?: 0
-            val note = last.replace(LEADING_QUANTITY, "").replace(TRAILING_QUANTITY, "").trim()
+
+            if (type == null && amount == 0) return@forEach
+
+            val note = info
+                .replace(LEADING_QUANTITY, "")
+                .replace(TRAILING_QUANTITY, "")
+                .trimStart(',', ';', ' ')
+                .trim()
 
             results.add(ParsedFeed(millis, amount, note, type))
         }
         return results
     }
+
+    private val SKIP_KEYWORDS = listOf(
+        "médicament", "medicament", "medication", "medicine", "vitamine", "vitamin",
+        "vaccin", "vaccine", "température", "temperature", "poids", "weight",
+        "taille", "height", "notes"
+    )
 
     private val QUANTITY = Regex("\\d+")
     private val LEADING_QUANTITY = Regex("^\\s*\\d+\\s*(ml|min|h)?\\s*", RegexOption.IGNORE_CASE)
@@ -79,11 +91,12 @@ object CsvHelper {
         val t = text.lowercase(Locale.ROOT)
         return when {
             containsAny(t, "tirage", "tiré", "tire", "tirer", "pump", "exprim") -> FeedType.PUMPED
-            containsAny(t, "couche", "diaper", "pipi", "selles", "caca") -> FeedType.DIAPER
+            containsAny(t, "couche", "diaper", "pipi", "selles", "caca", "sale", "mouill", "wet", "soiled") ->
+                FeedType.DIAPER
             containsAny(t, "sommeil", "sieste", "sleep", "dodo", "endorm") -> FeedType.SLEEP
-            containsAny(t, "maternel", "allaitement", "sein", "breast", "tétée", "tetee", "nursing") ->
+            containsAny(t, "maternel", "allaitement", "sein", "breast", "tétée", "tetee", "nursing", "les deux", "mixte", "mixed", "both") ->
                 FeedType.BREAST_MILK
-            containsAny(t, "artificiel", "poudre", "formula", "préparation", "preparation", "industriel", "biberon") ->
+            containsAny(t, "artificiel", "formule", "formula", "poudre", "préparation", "preparation", "industriel", "biberon") ->
                 FeedType.FORMULA
             else -> null
         }

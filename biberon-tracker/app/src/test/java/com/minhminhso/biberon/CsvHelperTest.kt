@@ -114,4 +114,26 @@ class CsvHelperTest {
         assertEquals(120, feeds[0].amountMl)
         assertEquals(FeedType.FORMULA, feeds[0].type)
     }
+
+    @Test
+    fun `baby tracker export rows are detected`() {
+        val csv = "Activity;Type;Start;Finish;Details\n" +
+            "Biberon;Biberon;2026-12-17, 21:13;2026-12-17, 21:13;100ml, formule\n" +
+            "Biberon;Biberon;2026-12-17, 20:02;2026-12-17, 20:02;60ml, lait maternel\n" +
+            "Les deux;Les deux;2026-12-17, 17:20;2026-12-17, 17:54;80ml\n" +
+            "Médicaments;Médicaments;2026-12-17, 20:45;2026-12-17, 20:45;Inexium\n" +
+            "Les deux;Les deux;2026-12-17, 03:58;2026-12-17, 04:03;\n"
+        val feeds = CsvHelper.parse(csv, zone)
+
+        assertEquals(4, feeds.size)
+        assertEquals(FeedType.FORMULA, feeds[0].type)
+        assertEquals(100, feeds[0].amountMl)
+        assertEquals("formule", feeds[0].note)
+        assertEquals(FeedType.BREAST_MILK, feeds[1].type)
+        assertEquals(60, feeds[1].amountMl)
+        assertEquals(FeedType.BREAST_MILK, feeds[2].type)
+        assertEquals(80, feeds[2].amountMl)
+        assertEquals(FeedType.BREAST_MILK, feeds[3].type)
+        assertEquals(0, feeds[3].amountMl)
+    }
 }

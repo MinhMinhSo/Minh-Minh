@@ -35,8 +35,12 @@ object ExcelParser {
                     ?.use { CsvHelper.parse(rowsToCsvLines(readSheet(it, sharedStrings))) }
                     ?: emptyList()
             }
-            Kind.CSV -> context.contentResolver.openInputStream(uri)
-                ?.bufferedReader()?.use { CsvHelper.parse(it.readText()) } ?: emptyList()
+            Kind.CSV -> context.contentResolver.openInputStream(uri)?.bufferedReader()?.use {
+                val text = it.readText()
+                CsvHelper.parse(text).ifEmpty {
+                    htmlTableToCsv(text)?.let { csv -> CsvHelper.parse(csv) } ?: emptyList()
+                }
+            } ?: emptyList()
         }
 
     fun excelSerialToMillis(serial: Double): Long =
@@ -57,8 +61,33 @@ object ExcelParser {
         }
     }
 
-    private fun detectKind(context: Context, uri: Uri): Kind {
-        val header = context.contentResolver.openInputStream(uri)?.use { input ->
+    private fun htmlTableToCsv(text: String): String? {
+        val isHtml = text.contains("<table", ignoreCase = true) ||
+            text.contains("<tr", ignoreCase = true)
+        if (!isHtml) return null
+        val rows = Regex("<tr[^>]*>(.*?)</tr>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+            .findAll(text)
+            .mapNotNull { rowMatch ->
+                val cells = Regex(
+                    "<t[dh][^>]*>(.*?)</t[dh]>",
+                    setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
+                ).findAll(rowMatch.groupValues[1]).map { cellMatch ->
+                    cellMatch.groupValues[1]
+                        .replace(Regex("<[^>]*>"), "")
+                        .replace("&nbsp;", " ")
+                        .replace("&amp;", "&")
+                        .replace("&lt;", "<")
+                        .replace("&gt;", ">")
+                        .trim()
+                }.toList()
+                if (cells.isEmpty()) null else cells
+            }
+            .toList()
+        if (rows.isEmpty()) return null
+        return rowsToCsvLines(rows)
+    }
+
+    private fun detectKind(context: Context, uri: Uri): Kind {        val header = context.contentResolver.openInputStream(uri)?.use { input ->
             val buffer = ByteArray(8)
             var read = 0
             while (read < buffer.size) {
