@@ -92,6 +92,10 @@
     <string name="widget_last_feed">Dernier : %1$s · %2$s · %3$s</string>
     <string name="widget_name">Saisie rapide biberon</string>
     <string name="widget_description">Enregistrer un biberon, un allaitement ou un tirage en un appui</string>
+    <string name="widget_elapsed">Il y a %1$s</string>
+    <string name="widget_sleep_start">😴 Sieste</string>
+    <string name="widget_sleep_stop">😴 Réveil</string>
+    <string name="widget_sleep_running">😴 Sieste en cours · %1$s</string>
 
     <string name="import_done">%1$d prise(s) importée(s)</string>
     <string name="import_empty">Aucune ligne valide trouvée dans le fichier</string>

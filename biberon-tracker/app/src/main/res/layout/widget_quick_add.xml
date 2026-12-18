@@ -16,6 +16,15 @@
         android:textColor="#FFFFFF"
         android:textSize="12sp" />
 
+    <TextView
+        android:id="@+id/widget_elapsed"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="#FFE0B2"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -61,4 +70,16 @@
             android:textColor="#FFFFFF"
             android:textSize="11sp" />
     </LinearLayout>
+
+    <Button
+        android:id="@+id/widget_btn_sleep"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_btn_rounded"
+        android:backgroundTint="#26A69A"
+        android:paddingHorizontal="4dp"
+        android:text="@string/widget_sleep_start"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp" />
 </LinearLayout>

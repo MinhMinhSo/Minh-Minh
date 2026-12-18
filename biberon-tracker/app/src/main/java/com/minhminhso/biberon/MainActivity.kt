@@ -30,6 +30,7 @@ import com.minhminhso.biberon.data.Feed
 import com.minhminhso.biberon.data.FeedRepository
 import com.minhminhso.biberon.data.FeedType
 import com.minhminhso.biberon.data.Formats
+import com.minhminhso.biberon.data.SleepTracker
 import com.minhminhso.biberon.databinding.ActivityMainBinding
 import com.minhminhso.biberon.databinding.DialogAddFeedBinding
 import com.minhminhso.biberon.databinding.DialogImportBinding
@@ -263,8 +264,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(QuickAddWidget.EXTRA_TOGGLE_SLEEP, false) == true) {
+            toggleSleep()
+            return
+        }
         val typeName = intent?.getStringExtra(QuickAddWidget.EXTRA_FEED_TYPE) ?: return
-        val type = FeedType.values().firstOrNull { it.name == typeName } ?: FeedType.FORMULA
+        val type = FeedType.values().firstOrNull { it.name == typeName } ?: return
         showAddDialog(type)
     }
 
@@ -403,18 +408,16 @@ class MainActivity : AppCompatActivity() {
         } else {
             ReminderScheduler.cancel(this)
         }
-        QuickAddWidget.updateAll(this, repository.latest())
+        QuickAddWidget.updateAll(this, repository.latestMilk())
         refreshReminderStatus(latestMilk)
         refreshSleepStatus()
         trySync()
     }
 
     private fun toggleSleep() {
-        val prefs = getSharedPreferences(SLEEP_PREFS, MODE_PRIVATE)
-        val start = prefs.getLong(KEY_SLEEP_START, 0L)
-        if (start > 0L) {
+        val start = SleepTracker.stop(this)
+        if (start != null) {
             val minutes = ((System.currentTimeMillis() - start) / 60000L).toInt().coerceAtLeast(1)
-            prefs.edit().remove(KEY_SLEEP_START).apply()
             lifecycleScope.launch {
                 repository.add(
                     Feed(timestamp = start, amountMl = minutes, type = FeedType.SLEEP),
@@ -424,15 +427,14 @@ class MainActivity : AppCompatActivity() {
                 refreshAfterDataChange()
             }
         } else {
-            prefs.edit().putLong(KEY_SLEEP_START, System.currentTimeMillis()).apply()
+            SleepTracker.start(this)
             Toast.makeText(this, R.string.sleep_started, Toast.LENGTH_SHORT).show()
             refreshSleepStatus()
         }
     }
 
     private fun refreshSleepStatus() {
-        val prefs = getSharedPreferences(SLEEP_PREFS, MODE_PRIVATE)
-        val start = prefs.getLong(KEY_SLEEP_START, 0L)
+        val start = SleepTracker.runningStart(this)
         if (start > 0L) {
             val minutes = ((System.currentTimeMillis() - start) / 60000L).toInt().coerceAtLeast(1)
             binding.textSleepStatus.text = getString(R.string.sleep_running, Formats.duration(minutes))
@@ -557,8 +559,5 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    companion object {
-        private const val SLEEP_PREFS = "sleep_prefs"
-        private const val KEY_SLEEP_START = "sleep_start"
-    }
+    companion object
 }
