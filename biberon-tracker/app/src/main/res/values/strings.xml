@@ -20,6 +20,28 @@
     <string name="menu_import">Importer un CSV</string>
     <string name="menu_export">Exporter en CSV</string>
     <string name="menu_reminder">Régler le rappel</string>
+    <string name="menu_chart">Évolution des volumes</string>
+
+    <string name="type_label">Type de prise</string>
+    <string name="type_formula">Lait artificiel</string>
+    <string name="type_breast">Lait maternel</string>
+    <string name="type_pumped">Tirage de lait</string>
+    <string name="type_diaper">Couche</string>
+    <string name="count_hint">Nombre</string>
+
+    <string name="import_type_title">Contenu du CSV</string>
+    <string name="import_type_help">Le fichier importé contient des données de quel type ?</string>
+
+    <string name="chart_subtitle">Volumes par jour sur les 14 derniers jours</string>
+    <string name="chart_no_data">Pas encore de données</string>
+    <string name="chart_today">Aujourd\'hui : %1$d ml artificiel · %2$d ml maternel · %3$d ml tirés</string>
+    <string name="legend_formula">Artificiel</string>
+    <string name="legend_breast">Maternel</string>
+    <string name="legend_pumped">Tiré</string>
+    <string name="legend_diaper">Couche</string>
+
+    <string name="widget_last_feed_none">Pas de prise enregistrée</string>
+    <string name="widget_last_feed">Dernier : %1$s · %2$s · %3$s</string>
 
     <string name="import_done">%1$d prise(s) importée(s)</string>
     <string name="import_empty">Aucune ligne valide trouvée dans le fichier</string>

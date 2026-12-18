@@ -4,11 +4,13 @@ Application Android (Kotlin) pour suivre les biberons de votre bébé : historiq
 
 ## Fonctionnalités
 
-- **Suivi des biberons** : bouton `+` pour enregistrer une prise (quantité en ml, date et heure ajustables), appui long sur une ligne pour supprimer.
-- **Import CSV initial** : menu `Importer un CSV` pour charger un historique existant.
+- **Suivi des prises par type** : lait artificiel, lait maternel, tirage de lait, couche — boutons ronds rapides en haut de l'écran (un appui), bouton `+`, ou widget d'accueil ; appui long sur une entrée pour supprimer.
+- **Import CSV initial** : menu `Importer un CSV`, puis choix du type correspondant au fichier (lait artificiel, lait maternel, tirages ou couches).
+- **Graphique d'évolution** : menu `Évolution des volumes` — volumes jour par jour sur 14 jours (lait artificiel bu, lait maternel bu, lait tiré) et totaux du jour.
+- **Widget d'accueil** : dernier biberon affiché + 3 boutons (artificiel, maternel, tiré) qui ouvrent la saisie rapide avec le type pré-sélectionné.
 - **Export CSV** : menu `Exporter en CSV` (format réimportable).
-- **Rappel paramétrable** : menu `Régler le rappel`, délai en heures/minutes après la dernière prise. Une notification « C'est l'heure du biberon » est affichée ; si aucune nouvelle prise n'est enregistrée, le rappel se répète à chaque intervalle. Mis à 0 h 00, le rappel est désactivé.
-- Le rappel est reprogrammé automatiquement après chaque prise, suppression ou redémarrage du téléphone.
+- **Rappel paramétrable** : menu `Régler le rappel`, délai en heures/minutes après la dernière prise (biberon au sein ou artificiel). Notification « C'est l'heure du biberon » ; répétition tant qu'aucune nouvelle prise n'est enregistrée. Mis à 0 h 00, le rappel est désactivé.
+- Interface inspirée de Baby Tracker (en-tête dégradé pastel, boutons ronds, cartes arrondies).
 
 ## Format CSV accepté
 

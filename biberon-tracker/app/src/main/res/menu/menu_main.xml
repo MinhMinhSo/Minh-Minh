@@ -13,4 +13,8 @@
         android:id="@+id/action_reminder"
         android:title="@string/menu_reminder"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/action_chart"
+        android:title="@string/menu_chart"
+        app:showAsAction="never" />
 </menu>

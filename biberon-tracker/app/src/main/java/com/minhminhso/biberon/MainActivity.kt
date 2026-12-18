@@ -25,11 +25,14 @@ import com.minhminhso.biberon.data.AppDatabase
 import com.minhminhso.biberon.data.CsvHelper
 import com.minhminhso.biberon.data.Feed
 import com.minhminhso.biberon.data.FeedRepository
+import com.minhminhso.biberon.data.FeedType
 import com.minhminhso.biberon.databinding.ActivityMainBinding
 import com.minhminhso.biberon.databinding.DialogAddFeedBinding
+import com.minhminhso.biberon.databinding.DialogImportBinding
 import com.minhminhso.biberon.databinding.DialogReminderBinding
 import com.minhminhso.biberon.reminder.ReminderScheduler
 import com.minhminhso.biberon.ui.FeedAdapter
+import com.minhminhso.biberon.widget.QuickAddWidget
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -43,10 +46,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var adapter: FeedAdapter
 
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    private var pendingImportUri: Uri? = null
 
     private val importCsvLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            uri?.let { importFrom(it) }
+            uri?.let {
+                pendingImportUri = it
+                showImportTypeDialog()
+            }
         }
 
     private val exportCsvLauncher =
@@ -78,7 +85,11 @@ class MainActivity : AppCompatActivity() {
         binding.recyclerFeed.layoutManager = LinearLayoutManager(this)
         binding.recyclerFeed.adapter = adapter
 
-        binding.fabAdd.setOnClickListener { showAddDialog() }
+        binding.fabAdd.setOnClickListener { showAddDialog(FeedType.FORMULA) }
+        binding.btnQuickFormula.setOnClickListener { showAddDialog(FeedType.FORMULA) }
+        binding.btnQuickBreast.setOnClickListener { showAddDialog(FeedType.BREAST_MILK) }
+        binding.btnQuickPumped.setOnClickListener { showAddDialog(FeedType.PUMPED) }
+        binding.btnQuickDiaper.setOnClickListener { showAddDialog(FeedType.DIAPER) }
 
         lifecycleScope.launch {
             repository.observeAll().collect { feeds ->
@@ -89,7 +100,13 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        handleIntent(intent)
         askForNotificationPermission()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -110,7 +127,17 @@ class MainActivity : AppCompatActivity() {
             showReminderDialog()
             true
         }
+        R.id.action_chart -> {
+            startActivity(Intent(this, ChartActivity::class.java))
+            true
+        }
         else -> super.onOptionsItemSelected(item)
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        val typeName = intent?.getStringExtra(QuickAddWidget.EXTRA_FEED_TYPE) ?: return
+        val type = FeedType.values().firstOrNull { it.name == typeName } ?: FeedType.FORMULA
+        showAddDialog(type)
     }
 
     private fun askForNotificationPermission() {
@@ -122,10 +149,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showAddDialog() {
+    private fun showAddDialog(preselectedType: FeedType) {
         val dialogBinding = DialogAddFeedBinding.inflate(layoutInflater)
         val calendar = Calendar.getInstance()
         updateAddDialogTime(dialogBinding, calendar)
+
+        when (preselectedType) {
+            FeedType.FORMULA -> dialogBinding.radioFormula.isChecked = true
+            FeedType.BREAST_MILK -> dialogBinding.radioBreast.isChecked = true
+            FeedType.PUMPED -> dialogBinding.radioPumped.isChecked = true
+            FeedType.DIAPER -> dialogBinding.radioDiaper.isChecked = true
+        }
+        updateAmountHint(dialogBinding)
+        dialogBinding.radioGroupType.setOnCheckedChangeListener { _, _ ->
+            updateAmountHint(dialogBinding)
+        }
 
         dialogBinding.textTime.setOnClickListener {
             DatePickerDialog(
@@ -156,15 +194,29 @@ class MainActivity : AppCompatActivity() {
             .setTitle(R.string.add_feed_title)
             .setView(dialogBinding.root)
             .setPositiveButton(R.string.save) { _, _ ->
+                val type = when (dialogBinding.radioGroupType.checkedRadioButtonId) {
+                    R.id.radio_breast -> FeedType.BREAST_MILK
+                    R.id.radio_pumped -> FeedType.PUMPED
+                    R.id.radio_diaper -> FeedType.DIAPER
+                    else -> FeedType.FORMULA
+                }
                 val amount = dialogBinding.editAmount.text?.toString()?.trim()?.toIntOrNull() ?: 0
                 if (amount > 0) {
-                    saveFeed(Feed(timestamp = calendar.timeInMillis, amountMl = amount))
+                    saveFeed(Feed(timestamp = calendar.timeInMillis, amountMl = amount, type = type))
                 } else {
                     Toast.makeText(this, R.string.amount_invalid, Toast.LENGTH_SHORT).show()
                 }
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    private fun updateAmountHint(dialogBinding: DialogAddFeedBinding) {
+        dialogBinding.amountLayout.hint = if (dialogBinding.radioDiaper.isChecked) {
+            getString(R.string.count_hint)
+        } else {
+            getString(R.string.amount_hint)
+        }
     }
 
     private fun updateAddDialogTime(dialogBinding: DialogAddFeedBinding, calendar: Calendar) {
@@ -175,11 +227,7 @@ class MainActivity : AppCompatActivity() {
     private fun saveFeed(feed: Feed) {
         lifecycleScope.launch {
             repository.add(feed)
-            val latest = repository.latest()
-            if (latest != null) {
-                ReminderScheduler.scheduleFrom(this@MainActivity, latest.timestamp)
-            }
-            refreshReminderStatus(latest)
+            refreshAfterDataChange()
         }
     }
 
@@ -189,14 +237,39 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton(R.string.delete) { _, _ ->
                 lifecycleScope.launch {
                     repository.delete(feed)
-                    val latest = repository.latest()
-                    if (latest != null) {
-                        ReminderScheduler.scheduleFrom(this@MainActivity, latest.timestamp)
-                    } else {
-                        ReminderScheduler.cancel(this@MainActivity)
-                    }
-                    refreshReminderStatus(latest)
+                    refreshAfterDataChange()
                 }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun refreshAfterDataChange() {
+        val latest = repository.latest()
+        if (latest != null) {
+            ReminderScheduler.scheduleFrom(this, latest.timestamp)
+        } else {
+            ReminderScheduler.cancel(this)
+        }
+        QuickAddWidget.updateAll(this, latest)
+        refreshReminderStatus(latest)
+    }
+
+    private fun showImportTypeDialog() {
+        val uri = pendingImportUri ?: return
+        val dialogBinding = DialogImportBinding.inflate(layoutInflater)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.import_type_title)
+            .setView(dialogBinding.root)
+            .setPositiveButton(R.string.menu_import) { _, _ ->
+                val type = when (dialogBinding.importRadioGroup.checkedRadioButtonId) {
+                    R.id.import_radio_breast -> FeedType.BREAST_MILK
+                    R.id.import_radio_pumped -> FeedType.PUMPED
+                    R.id.import_radio_diaper -> FeedType.DIAPER
+                    else -> FeedType.FORMULA
+                }
+                importFrom(uri, type)
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -216,13 +289,7 @@ class MainActivity : AppCompatActivity() {
                 val minutes = dialogBinding.editMinutes.text?.toString()?.trim()?.toIntOrNull() ?: 0
                 ReminderScheduler.setIntervalMinutes(this, hours * 60 + minutes)
                 lifecycleScope.launch {
-                    val latest = repository.latest()
-                    if (latest != null) {
-                        ReminderScheduler.scheduleFrom(this@MainActivity, latest.timestamp)
-                    } else {
-                        ReminderScheduler.cancel(this@MainActivity)
-                    }
-                    refreshReminderStatus(latest)
+                    refreshAfterDataChange()
                 }
                 if (!ReminderScheduler.canScheduleExact(this)) {
                     Toast.makeText(this, R.string.reminder_saved_no_exact, Toast.LENGTH_LONG).show()
@@ -246,7 +313,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun importFrom(uri: Uri) {
+    private fun importFrom(uri: Uri, type: FeedType) {
         lifecycleScope.launch {
             val text = try {
                 contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
@@ -262,12 +329,8 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this@MainActivity, R.string.import_empty, Toast.LENGTH_LONG).show()
                 return@launch
             }
-            val added = repository.importAll(parsed)
-            val latest = repository.latest()
-            if (latest != null) {
-                ReminderScheduler.scheduleFrom(this@MainActivity, latest.timestamp)
-            }
-            refreshReminderStatus(latest)
+            val added = repository.importAll(parsed, type)
+            refreshAfterDataChange()
             Toast.makeText(this@MainActivity, getString(R.string.import_done, added), Toast.LENGTH_LONG).show()
         }
     }

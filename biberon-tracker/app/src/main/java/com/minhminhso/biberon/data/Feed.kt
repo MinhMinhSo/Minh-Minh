@@ -8,5 +8,6 @@ data class Feed(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val timestamp: Long,
     val amountMl: Int,
-    val note: String = ""
+    val note: String = "",
+    val type: FeedType = FeedType.FORMULA
 )

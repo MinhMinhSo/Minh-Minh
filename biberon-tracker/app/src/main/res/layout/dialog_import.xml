@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="12dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/import_type_help"
+        android:textSize="14sp" />
+
+    <RadioGroup
+        android:id="@+id/import_radio_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="vertical">
+
+        <RadioButton
+            android:id="@+id/import_radio_formula"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="@string/type_formula" />
+
+        <RadioButton
+            android:id="@+id/import_radio_breast"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/type_breast" />
+
+        <RadioButton
+            android:id="@+id/import_radio_pumped"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/type_pumped" />
+
+        <RadioButton
+            android:id="@+id/import_radio_diaper"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/type_diaper" />
+    </RadioGroup>
+</LinearLayout>

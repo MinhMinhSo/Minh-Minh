@@ -16,12 +16,17 @@ class FeedRepository(private val dao: FeedDao) {
         dao.delete(feed)
     }
 
-    suspend fun importAll(parsed: List<CsvHelper.ParsedFeed>): Int {
+    suspend fun importAll(parsed: List<CsvHelper.ParsedFeed>, type: FeedType): Int {
         var added = 0
         for (item in parsed) {
             if (dao.findByTimestamp(item.timestamp) == null) {
                 dao.insert(
-                    Feed(timestamp = item.timestamp, amountMl = item.amountMl, note = item.note)
+                    Feed(
+                        timestamp = item.timestamp,
+                        amountMl = item.amountMl,
+                        note = item.note,
+                        type = type
+                    )
                 )
                 added++
             }
