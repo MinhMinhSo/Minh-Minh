@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Biberons Bébé</string>
+
+    <string name="last_feed_at">Dernier biberon : %1$s</string>
+    <string name="no_feed_yet">Aucun biberon enregistré</string>
+    <string name="next_reminder_at">Prochain rappel : %1$s</string>
+    <string name="reminder_off">Rappel désactivé</string>
+    <string name="reminder_imminent">Rappel imminent…</string>
+
+    <string name="empty_list">Aucun biberon pour le moment.\nAppuyez sur + pour en ajouter un.</string>
+
+    <string name="add_feed_title">Nouveau biberon</string>
+    <string name="amount_hint">Quantité (ml)</string>
+    <string name="time_label">Heure de la prise</string>
+    <string name="save">Enregistrer</string>
+    <string name="cancel">Annuler</string>
+    <string name="amount_invalid">Indiquez une quantité en ml</string>
+
+    <string name="menu_import">Importer CSV / Excel</string>
+    <string name="menu_export">Exporter en CSV</string>
+    <string name="menu_reminder">Régler le rappel</string>
+    <string name="menu_chart">Graphiques</string>
+    <string name="menu_account">Compte &amp; partage</string>
+
+    <string name="sync_banner">Connectez-vous pour partager les données avec un autre parent</string>
+
+    <string name="account_setup_needed">La synchronisation n\'est pas encore configurée : créez un projet Firebase (gratuit) et renseignez firebaseApiKey, firebaseProjectId et firebaseAppId dans biberon-tracker/gradle.properties, puis recompilez l\'application. Voir le README du dépôt.</string>
+    <string name="account_login_help">Connectez-vous avec le même compte sur les deux téléphones, puis partagez un code de famille pour voir et saisir les mêmes données.</string>
+    <string name="account_email">E-mail</string>
+    <string name="account_password">Mot de passe (6 caractères min.)</string>
+    <string name="account_login">Se connecter</string>
+    <string name="account_signup">Créer un compte</string>
+    <string name="account_invalid_input">Renseignez un e-mail valide et un mot de passe de 6 caractères minimum</string>
+    <string name="account_auth_error">Échec : %1$s</string>
+    <string name="family_none_help">Créez un code de partage et donnez-le à l\'autre personne, ou rejoignez son code.</string>
+    <string name="btn_create_family">Créer un code de partage</string>
+    <string name="join_hint">Code de partage (6 caractères)</string>
+    <string name="btn_join_family">Rejoindre</string>
+    <string name="family_joined_help">Code de famille — à saisir sur l\'autre téléphone :</string>
+    <string name="btn_leave_family">Quitter cette famille</string>
+    <string name="btn_signout">Se déconnecter</string>
+    <string name="family_created">Code de partage créé : %1$s</string>
+    <string name="family_joined">Famille rejointe ✓</string>
+    <string name="family_not_found">Code de partage introuvable</string>
+    <string name="sync_error">Synchronisation impossible, réessayez plus tard</string>
+
+    <string name="chart_filter_all">Tous</string>
+    <string name="chart_period_week">Semaine</string>
+    <string name="chart_period_month">Mois</string>
+    <string name="chart_stats">moy %1$d · min %2$d · max %3$d</string>
+    <string name="chart_range">%1$s – %2$s</string>
+    <string name="chart_title_all">Volumes de lait</string>
+    <string name="unit_ml">ml</string>
+    <string name="unit_times">fois</string>
+    <string name="unit_diapers">couche(s)</string>
+    <string name="day_no_entries">Aucune prise</string>
+
+    <string name="type_label">Type de prise</string>
+    <string name="type_formula">Lait artificiel</string>
+    <string name="type_breast">Lait maternel</string>
+    <string name="type_pumped">Tirage de lait</string>
+    <string name="type_diaper">Couche</string>
+    <string name="type_sleep">Sommeil</string>
+    <string name="count_hint">Nombre</string>
+    <string name="sleep_duration_hint">Durée (minutes)</string>
+    <string name="diaper_state_label">État de la couche</string>
+    <string name="diaper_wet">Mouillée</string>
+    <string name="diaper_dirty">Sale</string>
+    <string name="diaper_mixed">Mixte</string>
+    <string name="diaper_dry">Sèche</string>
+    <string name="sleep_started">Sommeil démarré 😴</string>
+    <string name="sleep_stopped">Sommeil enregistré ✓</string>
+    <string name="sleep_running">😴 Sommeil en cours depuis %1$s</string>
+    <string name="quick_sleep">Sommeil</string>
+    <string name="quick_wake">Réveil</string>
+    <string name="unit_min">min</string>
+    <string name="sleep_summary">😴 A dormi %1$s, %2$d fois</string>
+
+
+    <string name="chart_subtitle">Volumes par jour sur les 14 derniers jours</string>
+    <string name="chart_no_data">Pas encore de données</string>
+    <string name="chart_today">Aujourd\'hui : %1$d ml artificiel · %2$d ml maternel · %3$d ml tirés</string>
+    <string name="legend_formula">Artificiel</string>
+    <string name="legend_breast">Maternel</string>
+    <string name="legend_pumped">Tiré</string>
+    <string name="legend_diaper">Couche</string>
+
+    <string name="widget_last_feed_none">Pas de prise enregistrée</string>
+    <string name="widget_last_feed">Dernier : %1$s · %2$s · %3$s</string>
+    <string name="widget_name">Saisie rapide biberon</string>
+    <string name="widget_description">Enregistrer un biberon, un allaitement ou un tirage en un appui</string>
+    <string name="widget_elapsed">Il y a %1$s</string>
+    <string name="widget_sleep_start">😴 Sieste</string>
+    <string name="widget_sleep_stop">😴 Réveil</string>
+    <string name="widget_sleep_running">😴 Sieste en cours · %1$s</string>
+
+    <string name="import_done">%1$d prise(s) importée(s)</string>
+    <string name="import_empty">Aucune ligne valide trouvée dans le fichier</string>
+    <string name="import_error">Impossible de lire le fichier : %1$s</string>
+    <string name="export_done">Export terminé</string>
+    <string name="export_error">Impossible d\'écrire le fichier</string>
+
+    <string name="delete_title">Supprimer ce biberon ?</string>
+    <string name="delete">Supprimer</string>
+
+    <string name="reminder_title">Rappel</string>
+    <string name="reminder_hours">Heures</string>
+    <string name="reminder_minutes">Minutes</string>
+    <string name="reminder_help">Le rappel se déclenche après ce délai suivant le dernier biberon enregistré. Laissez 0 h 00 pour désactiver.</string>
+    <string name="reminder_saved">Rappel mis à jour</string>
+    <string name="reminder_saved_no_exact">Rappel enregistré. Autorisez les alarmes exactes pour plus de précision.</string>
+
+    <string name="notification_title">C\'est l\'heure du biberon</string>
+    <string name="notification_text">Pensez à donner à boire à bébé</string>
+    <string name="channel_name">Rappels de biberon</string>
+    <string name="notif_permission_needed">Autorisez les notifications pour recevoir les rappels</string>
+
+    <string name="time_format">HH:mm</string>
+    <string name="datetime_format">dd/MM/yyyy HH:mm</string>
+</resources>
