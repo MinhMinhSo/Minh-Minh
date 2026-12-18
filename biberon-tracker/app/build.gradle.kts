@@ -12,8 +12,8 @@ android {
         applicationId = "com.minhminhso.biberon"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
 
         buildConfigField(
             "String",
@@ -70,6 +70,7 @@ dependencies {
     implementation("com.google.firebase:firebase-auth:23.0.0")
     implementation("com.google.firebase:firebase-firestore:25.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
+    implementation("net.sourceforge.jexcelapi:jxl:2.6.12")
 
     testImplementation("junit:junit:4.13.2")
 }

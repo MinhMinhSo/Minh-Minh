@@ -42,9 +42,11 @@ L'app compile et fonctionne sans compte ; pour activer le partage entre plusieur
    ```
 5. Poussez les changements : la CI recompile un APK avec la configuration, et le menu `Compte & partage` devient actif sur les deux téléphones.
 
-## Format CSV accepté
+## Format CSV / Excel accepté
 
-Une ligne par prise, avec la date en premier champ, la quantité en ml en second champ (optionnelle) et une note en troisième champ (optionnelle). Séparateur `,` ou `;`, première ligne d'en-tête ignorée automatiquement. Exemples de lignes valides :
+L'import accepte les fichiers **.csv**, **.xlsx** et **.xls** (première feuille du classeur). Une ligne par prise, avec la date en première colonne, la quantité en ml en deuxième colonne (optionnelle) et une note en troisième colonne (optionnelle). Séparateur `,` ou `;`, première ligne d'en-tête ignorée automatiquement.
+
+Formats reconnus pour la date : cellules date Excel natives, numéros de série Excel (1954–2119), `yyyy-MM-dd HH:mm[:ss]`, `yyyy-MM-ddTHH:mm[:ss]`, `dd/MM/yyyy HH:mm[:ss]`, `dd/MM/yy HH:mm`, `d/M/yyyy HH:mm` et timestamps Unix (secondes ou millisecondes). Exemples de lignes valides :
 
 ```
 2024-01-15 08:30,120

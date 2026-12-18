@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.minhminhso.biberon.data.AppDatabase
 import com.minhminhso.biberon.data.CsvHelper
+import com.minhminhso.biberon.data.ExcelParser
 import com.minhminhso.biberon.data.Feed
 import com.minhminhso.biberon.data.FeedRepository
 import com.minhminhso.biberon.data.FeedType
@@ -185,7 +186,15 @@ class MainActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         R.id.action_import -> {
-            importCsvLauncher.launch(arrayOf("text/*", "text/csv", "application/csv"))
+            importCsvLauncher.launch(
+                arrayOf(
+                    "text/*",
+                    "text/csv",
+                    "application/csv",
+                    "application/vnd.ms-excel",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                )
+            )
             true
         }
         R.id.action_export -> {
@@ -389,16 +398,19 @@ class MainActivity : AppCompatActivity() {
 
     private fun importFrom(uri: Uri, type: FeedType) {
         lifecycleScope.launch {
-            val text = try {
-                contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+            val parsed: List<CsvHelper.ParsedFeed>? = try {
+                if (isExcelFile(uri)) {
+                    ExcelParser.parse(this@MainActivity, uri)
+                } else {
+                    contentResolver.openInputStream(uri)?.bufferedReader()?.use { CsvHelper.parse(it.readText()) }
+                }
             } catch (_: Exception) {
                 null
             }
-            if (text == null) {
+            if (parsed == null) {
                 Toast.makeText(this@MainActivity, R.string.import_error, Toast.LENGTH_LONG).show()
                 return@launch
             }
-            val parsed = CsvHelper.parse(text)
             if (parsed.isEmpty()) {
                 Toast.makeText(this@MainActivity, R.string.import_empty, Toast.LENGTH_LONG).show()
                 return@launch
@@ -408,6 +420,19 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this@MainActivity, getString(R.string.import_done, added), Toast.LENGTH_LONG).show()
         }
     }
+
+    private fun isExcelFile(uri: Uri): Boolean {
+        val name = queryDisplayName(uri)?.lowercase()
+        if (name != null) {
+            if (name.endsWith(".xls") || name.endsWith(".xlsx") || name.endsWith(".xlsm")) return true
+        }
+        val mime = contentResolver.getType(uri) ?: return false
+        return mime.contains("ms-excel") || mime.contains("spreadsheetml")
+    }
+
+    private fun queryDisplayName(uri: Uri): String? =
+        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
 
     private fun exportTo(uri: Uri) {
         lifecycleScope.launch {
