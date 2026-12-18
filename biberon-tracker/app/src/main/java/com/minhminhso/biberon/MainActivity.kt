@@ -244,7 +244,7 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun refreshAfterDataChange() {
+    private suspend fun refreshAfterDataChange() {
         val latest = repository.latest()
         if (latest != null) {
             ReminderScheduler.scheduleFrom(this, latest.timestamp)
