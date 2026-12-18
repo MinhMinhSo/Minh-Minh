@@ -11,26 +11,60 @@ import com.minhminhso.biberon.R
 import com.minhminhso.biberon.data.Feed
 import com.minhminhso.biberon.data.FeedType
 import com.minhminhso.biberon.databinding.ItemFeedBinding
+import com.minhminhso.biberon.databinding.ItemHeaderBinding
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 class FeedAdapter(
     private val onDelete: (Feed) -> Unit
-) : ListAdapter<Feed, FeedAdapter.FeedViewHolder>(DIFF) {
+) : ListAdapter<HistoryRow, RecyclerView.ViewHolder>(DIFF) {
 
-    private val dateFormat = SimpleDateFormat("EEEE d MMMM yyyy 'à' HH:mm", Locale.getDefault())
+    private val entryDateFormat =
+        SimpleDateFormat("EEEE d MMMM yyyy 'à' HH:mm", Locale.getDefault())
+    private val dowFormat = SimpleDateFormat("EEE", Locale.getDefault())
+    private val dayFormat = SimpleDateFormat("d", Locale.getDefault())
+    private val monthFormat = SimpleDateFormat("MMM", Locale.getDefault())
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FeedViewHolder {
-        val binding = ItemFeedBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return FeedViewHolder(binding)
+    override fun getItemViewType(position: Int): Int =
+        when (getItem(position)) {
+            is HistoryRow.Header -> TYPE_HEADER
+            is HistoryRow.Entry -> TYPE_ENTRY
+        }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return if (viewType == TYPE_HEADER) {
+            HeaderViewHolder(
+                ItemHeaderBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            )
+        } else {
+            EntryViewHolder(
+                ItemFeedBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            )
+        }
     }
 
-    override fun onBindViewHolder(holder: FeedViewHolder, position: Int) {
-        holder.bind(getItem(position))
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        when (val row = getItem(position)) {
+            is HistoryRow.Header -> (holder as HeaderViewHolder).bind(row)
+            is HistoryRow.Entry -> (holder as EntryViewHolder).bind(row.feed)
+        }
     }
 
-    inner class FeedViewHolder(
+    inner class HeaderViewHolder(
+        private val binding: ItemHeaderBinding
+    ) : RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(header: HistoryRow.Header) {
+            val date = Date(header.dayStart)
+            binding.textDow.text = dowFormat.format(date)
+            binding.textDayNum.text = dayFormat.format(date)
+            binding.textMon.text = monthFormat.format(date)
+            binding.textSummary.text = header.summary
+        }
+    }
+
+    inner class EntryViewHolder(
         private val binding: ItemFeedBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
@@ -52,7 +86,7 @@ class FeedAdapter(
                     }
                 )
             )
-            binding.textTime.text = dateFormat.format(Date(feed.timestamp))
+            binding.textTime.text = entryDateFormat.format(Date(feed.timestamp))
             if (feed.note.isBlank()) {
                 binding.textNote.visibility = View.GONE
             } else {
@@ -67,11 +101,21 @@ class FeedAdapter(
     }
 
     companion object {
-        private val DIFF = object : DiffUtil.ItemCallback<Feed>() {
-            override fun areItemsTheSame(oldItem: Feed, newItem: Feed): Boolean =
-                oldItem.id == newItem.id
+        private const val TYPE_HEADER = 0
+        private const val TYPE_ENTRY = 1
 
-            override fun areContentsTheSame(oldItem: Feed, newItem: Feed): Boolean =
+        private val DIFF = object : DiffUtil.ItemCallback<HistoryRow>() {
+            override fun areItemsTheSame(oldItem: HistoryRow, newItem: HistoryRow): Boolean {
+                return when {
+                    oldItem is HistoryRow.Header && newItem is HistoryRow.Header ->
+                        oldItem.dayStart == newItem.dayStart
+                    oldItem is HistoryRow.Entry && newItem is HistoryRow.Entry ->
+                        oldItem.feed.uuid == newItem.feed.uuid
+                    else -> false
+                }
+            }
+
+            override fun areContentsTheSame(oldItem: HistoryRow, newItem: HistoryRow): Boolean =
                 oldItem == newItem
         }
     }

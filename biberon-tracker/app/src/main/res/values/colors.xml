@@ -16,6 +16,7 @@
     <color name="chart_formula">#0288D1</color>
     <color name="chart_breast">#F06292</color>
     <color name="chart_pumped">#7E57C2</color>
+    <color name="chart_diaper">#F9A825</color>
 
     <color name="type_text_formula">#0288D1</color>
     <color name="type_text_breast">#F06292</color>

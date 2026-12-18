@@ -23,4 +23,22 @@ interface FeedDao {
 
     @Query("SELECT * FROM feeds WHERE timestamp = :timestamp LIMIT 1")
     suspend fun findByTimestamp(timestamp: Long): Feed?
+
+    @Query("SELECT * FROM feeds")
+    suspend fun all(): List<Feed>
+
+    @Query("SELECT * FROM feeds WHERE uuid = :uuid LIMIT 1")
+    suspend fun findByUuid(uuid: String): Feed?
+
+    @Query(
+        "UPDATE feeds SET timestamp = :timestamp, amountMl = :amountMl, note = :note, type = :type " +
+            "WHERE uuid = :uuid"
+    )
+    suspend fun updateByUuid(uuid: String, timestamp: Long, amountMl: Int, note: String, type: FeedType)
+
+    @Query("SELECT * FROM feeds WHERE uuid = ''")
+    suspend fun withEmptyUuid(): List<Feed>
+
+    @Query("UPDATE feeds SET uuid = :uuid WHERE id = :id")
+    suspend fun setUuid(id: Long, uuid: String)
 }

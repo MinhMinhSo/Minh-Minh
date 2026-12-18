@@ -20,7 +20,41 @@
     <string name="menu_import">Importer un CSV</string>
     <string name="menu_export">Exporter en CSV</string>
     <string name="menu_reminder">Régler le rappel</string>
-    <string name="menu_chart">Évolution des volumes</string>
+    <string name="menu_chart">Graphiques</string>
+    <string name="menu_account">Compte &amp; partage</string>
+
+    <string name="sync_banner">Connectez-vous pour partager les données avec un autre parent</string>
+
+    <string name="account_setup_needed">La synchronisation n\'est pas encore configurée : créez un projet Firebase (gratuit) et renseignez firebaseApiKey, firebaseProjectId et firebaseAppId dans biberon-tracker/gradle.properties, puis recompilez l\'application. Voir le README du dépôt.</string>
+    <string name="account_login_help">Connectez-vous avec le même compte sur les deux téléphones, puis partagez un code de famille pour voir et saisir les mêmes données.</string>
+    <string name="account_email">E-mail</string>
+    <string name="account_password">Mot de passe (6 caractères min.)</string>
+    <string name="account_login">Se connecter</string>
+    <string name="account_signup">Créer un compte</string>
+    <string name="account_invalid_input">Renseignez un e-mail valide et un mot de passe de 6 caractères minimum</string>
+    <string name="account_auth_error">Échec : %1$s</string>
+    <string name="family_none_help">Créez un code de partage et donnez-le à l\'autre personne, ou rejoignez son code.</string>
+    <string name="btn_create_family">Créer un code de partage</string>
+    <string name="join_hint">Code de partage (6 caractères)</string>
+    <string name="btn_join_family">Rejoindre</string>
+    <string name="family_joined_help">Code de famille — à saisir sur l\'autre téléphone :</string>
+    <string name="btn_leave_family">Quitter cette famille</string>
+    <string name="btn_signout">Se déconnecter</string>
+    <string name="family_created">Code de partage créé : %1$s</string>
+    <string name="family_joined">Famille rejointe ✓</string>
+    <string name="family_not_found">Code de partage introuvable</string>
+    <string name="sync_error">Synchronisation impossible, réessayez plus tard</string>
+
+    <string name="chart_filter_all">Tous</string>
+    <string name="chart_period_week">Semaine</string>
+    <string name="chart_period_month">Mois</string>
+    <string name="chart_stats">moy %1$d · min %2$d · max %3$d</string>
+    <string name="chart_range">%1$s – %2$s</string>
+    <string name="chart_title_all">Volumes de lait</string>
+    <string name="unit_ml">ml</string>
+    <string name="unit_times">fois</string>
+    <string name="unit_diapers">couche(s)</string>
+    <string name="day_no_entries">Aucune prise</string>
 
     <string name="type_label">Type de prise</string>
     <string name="type_formula">Lait artificiel</string>

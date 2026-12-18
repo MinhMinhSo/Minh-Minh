@@ -2,6 +2,7 @@ package com.minhminhso.biberon.data
 
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.roundToInt
 
 object VolumeAggregator {
 
@@ -9,7 +10,8 @@ object VolumeAggregator {
         val dayStart: Long,
         val formula: Int,
         val breastMilk: Int,
-        val pumped: Int
+        val pumped: Int,
+        val diaperCount: Int = 0
     ) {
         val totalMilk: Int get() = formula + breastMilk + pumped
     }
@@ -29,8 +31,18 @@ object VolumeAggregator {
                 dayStart = start,
                 formula = inDay.filter { it.type == FeedType.FORMULA }.sumOf { it.amountMl },
                 breastMilk = inDay.filter { it.type == FeedType.BREAST_MILK }.sumOf { it.amountMl },
-                pumped = inDay.filter { it.type == FeedType.PUMPED }.sumOf { it.amountMl }
+                pumped = inDay.filter { it.type == FeedType.PUMPED }.sumOf { it.amountMl },
+                diaperCount = inDay.count { it.type == FeedType.DIAPER }
             )
         }
     }
+
+    data class Stats(val average: Int, val min: Int, val max: Int)
+
+    fun stats(values: List<Int>): Stats =
+        if (values.isEmpty()) {
+            Stats(0, 0, 0)
+        } else {
+            Stats(values.average().roundToInt(), values.min(), values.max())
+        }
 }

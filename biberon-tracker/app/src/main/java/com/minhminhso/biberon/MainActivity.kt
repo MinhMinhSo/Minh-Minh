@@ -31,13 +31,18 @@ import com.minhminhso.biberon.databinding.DialogAddFeedBinding
 import com.minhminhso.biberon.databinding.DialogImportBinding
 import com.minhminhso.biberon.databinding.DialogReminderBinding
 import com.minhminhso.biberon.reminder.ReminderScheduler
+import com.minhminhso.biberon.sync.SyncManager
 import com.minhminhso.biberon.ui.FeedAdapter
+import com.minhminhso.biberon.ui.HistoryRow
 import com.minhminhso.biberon.widget.QuickAddWidget
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.ZoneId
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 
 class MainActivity : AppCompatActivity() {
 
@@ -47,6 +52,8 @@ class MainActivity : AppCompatActivity() {
 
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
     private var pendingImportUri: Uri? = null
+    private var currentFeeds: List<Feed> = emptyList()
+    private lateinit var syncManager: SyncManager
 
     private val importCsvLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -80,6 +87,7 @@ class MainActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
 
         repository = FeedRepository(AppDatabase.get(this).feedDao())
+        syncManager = SyncManager(AppDatabase.get(this).feedDao(), this)
 
         adapter = FeedAdapter(onDelete = ::confirmDelete)
         binding.recyclerFeed.layoutManager = LinearLayoutManager(this)
@@ -90,10 +98,17 @@ class MainActivity : AppCompatActivity() {
         binding.btnQuickBreast.setOnClickListener { showAddDialog(FeedType.BREAST_MILK) }
         binding.btnQuickPumped.setOnClickListener { showAddDialog(FeedType.PUMPED) }
         binding.btnQuickDiaper.setOnClickListener { showAddDialog(FeedType.DIAPER) }
+        binding.textSyncBanner.setOnClickListener {
+            startActivity(Intent(this, AccountActivity::class.java))
+        }
 
         lifecycleScope.launch {
+            repository.withEmptyUuid().forEach { feed ->
+                repository.setUuid(feed.id, UUID.randomUUID().toString())
+            }
             repository.observeAll().collect { feeds ->
-                adapter.submitList(feeds)
+                currentFeeds = feeds
+                adapter.submitList(buildHistoryRows(feeds))
                 binding.textEmpty.visibility = if (feeds.isEmpty()) View.VISIBLE else View.GONE
                 binding.recyclerFeed.visibility = if (feeds.isEmpty()) View.GONE else View.VISIBLE
                 refreshReminderStatus(feeds.firstOrNull())
@@ -102,6 +117,60 @@ class MainActivity : AppCompatActivity() {
 
         handleIntent(intent)
         askForNotificationPermission()
+        lifecycleScope.launch { trySync() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateSyncBanner()
+    }
+
+    private fun updateSyncBanner() {
+        binding.textSyncBanner.visibility =
+            if (SyncManager.isConfigured() && !SyncManager.isLoggedIn()) View.VISIBLE else View.GONE
+    }
+
+    private suspend fun trySync() {
+        if (!SyncManager.isConfigured() || !SyncManager.isLoggedIn()) return
+        try {
+            syncManager.syncNow()
+        } catch (_: Exception) {
+        }
+        updateSyncBanner()
+    }
+
+    private fun buildHistoryRows(feeds: List<Feed>): List<HistoryRow> {
+        val zone = ZoneId.systemDefault()
+        val rows = mutableListOf<HistoryRow>()
+        val byDay = feeds.groupBy { feed ->
+            Instant.ofEpochMilli(feed.timestamp).atZone(zone).toLocalDate()
+        }
+        for ((date, dayFeeds) in byDay) {
+            rows.add(HistoryRow.Header(date.atStartOfDay(zone).toInstant().toEpochMilli(), buildDaySummary(dayFeeds)))
+            dayFeeds.forEach { rows.add(HistoryRow.Entry(it)) }
+        }
+        return rows
+    }
+
+    private fun buildDaySummary(dayFeeds: List<Feed>): String {
+        val parts = mutableListOf<String>()
+        val formula = dayFeeds.filter { it.type == FeedType.FORMULA }
+        if (formula.isNotEmpty()) {
+            parts.add("🍼 ${getString(R.string.legend_formula)} ${formula.sumOf { it.amountMl }} ml/${formula.size} fois")
+        }
+        val breast = dayFeeds.filter { it.type == FeedType.BREAST_MILK }
+        if (breast.isNotEmpty()) {
+            parts.add("🤱 ${getString(R.string.legend_breast)} ${breast.sumOf { it.amountMl }} ml/${breast.size} fois")
+        }
+        val pumped = dayFeeds.filter { it.type == FeedType.PUMPED }
+        if (pumped.isNotEmpty()) {
+            parts.add("💧 ${getString(R.string.legend_pumped)} ${pumped.sumOf { it.amountMl }} ml/${pumped.size} fois")
+        }
+        val diapers = dayFeeds.filter { it.type == FeedType.DIAPER }
+        if (diapers.isNotEmpty()) {
+            parts.add("🧷 ${diapers.size} ${getString(R.string.unit_diapers)}")
+        }
+        return if (parts.isEmpty()) getString(R.string.day_no_entries) else parts.joinToString("\n")
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -129,6 +198,10 @@ class MainActivity : AppCompatActivity() {
         }
         R.id.action_chart -> {
             startActivity(Intent(this, ChartActivity::class.java))
+            true
+        }
+        R.id.action_account -> {
+            startActivity(Intent(this, AccountActivity::class.java))
             true
         }
         else -> super.onOptionsItemSelected(item)
@@ -226,7 +299,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun saveFeed(feed: Feed) {
         lifecycleScope.launch {
-            repository.add(feed)
+            repository.add(feed, SyncManager.userEmail() ?: "")
             refreshAfterDataChange()
         }
     }
@@ -253,6 +326,7 @@ class MainActivity : AppCompatActivity() {
         }
         QuickAddWidget.updateAll(this, latest)
         refreshReminderStatus(latest)
+        trySync()
     }
 
     private fun showImportTypeDialog() {
@@ -329,7 +403,7 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this@MainActivity, R.string.import_empty, Toast.LENGTH_LONG).show()
                 return@launch
             }
-            val added = repository.importAll(parsed, type)
+            val added = repository.importAll(parsed, type, SyncManager.userEmail() ?: "")
             refreshAfterDataChange()
             Toast.makeText(this@MainActivity, getString(R.string.import_done, added), Toast.LENGTH_LONG).show()
         }
@@ -337,7 +411,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun exportTo(uri: Uri) {
         lifecycleScope.launch {
-            val csv = CsvHelper.toCsv(adapter.currentList)
+            val csv = CsvHelper.toCsv(currentFeeds)
             val ok = try {
                 contentResolver.openOutputStream(uri)?.use { stream ->
                     stream.write(csv.toByteArray(Charsets.UTF_8))

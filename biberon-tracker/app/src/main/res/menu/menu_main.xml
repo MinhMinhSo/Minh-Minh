@@ -17,4 +17,8 @@
         android:id="@+id/action_chart"
         android:title="@string/menu_chart"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/action_account"
+        android:title="@string/menu_account"
+        app:showAsAction="never" />
 </menu>

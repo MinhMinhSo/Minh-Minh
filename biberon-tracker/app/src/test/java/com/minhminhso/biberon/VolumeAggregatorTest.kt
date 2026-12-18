@@ -35,6 +35,8 @@ class VolumeAggregatorTest {
         assertEquals(120, result[1].formula)
         assertEquals(80, result[1].breastMilk)
         assertEquals(50, result[1].pumped)
+        assertEquals(2, result[1].diaperCount)
+        assertEquals(250, result[1].totalMilk)
     }
 
     @Test
@@ -51,6 +53,17 @@ class VolumeAggregatorTest {
 
         assertEquals(7, result.size)
         assertEquals(0, result.sumOf { it.totalMilk })
+        assertEquals(3, result.last().diaperCount)
         assertEquals(today, LocalDate.ofInstant(java.time.Instant.ofEpochMilli(result.last().dayStart), zone))
+    }
+
+    @Test
+    fun `stats compute average min and max`() {
+        val stats = VolumeAggregator.stats(listOf(100, 200, 300, 250))
+
+        assertEquals(213, stats.average)
+        assertEquals(100, stats.min)
+        assertEquals(300, stats.max)
+        assertEquals(VolumeAggregator.Stats(0, 0, 0), VolumeAggregator.stats(emptyList()))
     }
 }

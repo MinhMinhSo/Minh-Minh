@@ -5,9 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
-import androidx.core.content.ContextCompat
 import com.minhminhso.biberon.R
-import com.minhminhso.biberon.data.VolumeAggregator
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -18,7 +16,7 @@ class VolumesChartView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : View(context, attrs) {
 
-    private var data: List<VolumeAggregator.DailyTotals> = emptyList()
+    private var data: List<ChartDay> = emptyList()
 
     private val density = resources.displayMetrics.density
 
@@ -41,28 +39,22 @@ class VolumesChartView @JvmOverloads constructor(
         textSize = 14f * density
         textAlign = Paint.Align.CENTER
     }
-    private val formulaPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-        .apply { color = ContextCompat.getColor(context, R.color.chart_formula) }
-    private val breastPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-        .apply { color = ContextCompat.getColor(context, R.color.chart_breast) }
-    private val pumpedPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-        .apply { color = ContextCompat.getColor(context, R.color.chart_pumped) }
 
     private val dayFormat = SimpleDateFormat("dd/MM", Locale.getDefault())
 
-    fun setData(data: List<VolumeAggregator.DailyTotals>) {
+    fun setData(data: List<ChartDay>) {
         this.data = data
         invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val left = 36f * density
+        val left = 40f * density
         val right = width - 6f * density
         val top = 10f * density
         val bottom = height - 20f * density
 
-        if (data.isEmpty()) {
+        if (data.isEmpty() || data.all { it.segments.all { s -> s.value <= 0 } }) {
             canvas.drawText(
                 context.getString(R.string.chart_no_data),
                 width / 2f,
@@ -72,7 +64,10 @@ class VolumesChartView @JvmOverloads constructor(
             return
         }
 
-        val maxTotal = max(100, data.maxOf { it.totalMilk })
+        val maxTotal = max(
+            100,
+            data.maxOf { day -> day.segments.sumOf { it.value } }
+        )
         for (i in 0..2) {
             val value = maxTotal * i / 2
             val y = bottom - (bottom - top) * i / 2f
@@ -81,24 +76,21 @@ class VolumesChartView @JvmOverloads constructor(
         }
 
         val groupWidth = (right - left) / data.size
-        val barWidth = groupWidth * 0.72f / 3f
-        val startOffset = groupWidth * 0.14f
+        val barWidth = groupWidth * 0.6f
 
         data.forEachIndexed { index, day ->
             val groupLeft = left + index * groupWidth
-            val series = listOf(
-                day.formula to formulaPaint,
-                day.breastMilk to breastPaint,
-                day.pumped to pumpedPaint
-            )
-            series.forEachIndexed { seriesIndex, (value, paint) ->
-                if (value > 0) {
-                    val barHeight = max(2f * density, (bottom - top) * value / maxTotal)
-                    val barLeft = groupLeft + startOffset + seriesIndex * barWidth
-                    canvas.drawRect(barLeft, bottom - barHeight, barLeft + barWidth, bottom, paint)
-                }
+            val barLeft = groupLeft + (groupWidth - barWidth) / 2f
+            var stackTop = bottom
+            for (segment in day.segments) {
+                if (segment.value <= 0) continue
+                val segmentHeight = max(2f * density, (bottom - top) * segment.value / maxTotal)
+                val segmentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = segment.color }
+                val top2 = stackTop - segmentHeight
+                canvas.drawRect(barLeft, top2, barLeft + barWidth, stackTop, segmentPaint)
+                stackTop = top2
             }
-            if (groupWidth >= 30f * density || index % 2 == 0) {
+            if (groupWidth >= 34f * density || index % 3 == 0) {
                 canvas.drawText(
                     dayFormat.format(Date(day.dayStart)),
                     groupLeft + groupWidth / 2f,

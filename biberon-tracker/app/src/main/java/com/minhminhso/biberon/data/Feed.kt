@@ -9,5 +9,7 @@ data class Feed(
     val timestamp: Long,
     val amountMl: Int,
     val note: String = "",
-    val type: FeedType = FeedType.FORMULA
+    val type: FeedType = FeedType.FORMULA,
+    val uuid: String = "",
+    val author: String = ""
 )
