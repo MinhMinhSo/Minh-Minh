@@ -21,6 +21,12 @@ interface FeedDao {
     @Query("SELECT * FROM feeds ORDER BY timestamp DESC LIMIT 1")
     suspend fun latest(): Feed?
 
+    @Query(
+        "SELECT * FROM feeds WHERE type NOT IN ('SLEEP', 'DIAPER') " +
+            "ORDER BY timestamp DESC LIMIT 1"
+    )
+    suspend fun latestMilk(): Feed?
+
     @Query("SELECT * FROM feeds WHERE timestamp = :timestamp LIMIT 1")
     suspend fun findByTimestamp(timestamp: Long): Feed?
 

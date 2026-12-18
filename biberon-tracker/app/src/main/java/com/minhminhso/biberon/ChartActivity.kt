@@ -39,6 +39,7 @@ class ChartActivity : AppCompatActivity() {
         binding.chipBreast.setOnClickListener { setFilter(FeedType.BREAST_MILK) }
         binding.chipPumped.setOnClickListener { setFilter(FeedType.PUMPED) }
         binding.chipDiaper.setOnClickListener { setFilter(FeedType.DIAPER) }
+        binding.chipSleep.setOnClickListener { setFilter(FeedType.SLEEP) }
 
         binding.btnWeek.setOnClickListener { setPeriod(7) }
         binding.btnMonth.setOnClickListener { setPeriod(30) }

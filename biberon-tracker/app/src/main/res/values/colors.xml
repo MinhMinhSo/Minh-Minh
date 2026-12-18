@@ -12,14 +12,17 @@
     <color name="circle_breast">#F8BBD0</color>
     <color name="circle_pumped">#D1C4E9</color>
     <color name="circle_diaper">#FFE082</color>
+    <color name="circle_sleep">#B2DFDB</color>
 
     <color name="chart_formula">#0288D1</color>
     <color name="chart_breast">#F06292</color>
     <color name="chart_pumped">#7E57C2</color>
     <color name="chart_diaper">#F9A825</color>
+    <color name="chart_sleep">#26A69A</color>
 
     <color name="type_text_formula">#0288D1</color>
     <color name="type_text_breast">#F06292</color>
     <color name="type_text_pumped">#7E57C2</color>
     <color name="type_text_diaper">#F9A825</color>
+    <color name="type_text_sleep">#26A69A</color>
 </resources>

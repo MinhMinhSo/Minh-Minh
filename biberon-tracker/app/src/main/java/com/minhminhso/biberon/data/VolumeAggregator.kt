@@ -11,7 +11,8 @@ object VolumeAggregator {
         val formula: Int,
         val breastMilk: Int,
         val pumped: Int,
-        val diaperCount: Int = 0
+        val diaperCount: Int = 0,
+        val sleepMinutes: Int = 0
     ) {
         val totalMilk: Int get() = formula + breastMilk + pumped
     }
@@ -32,7 +33,8 @@ object VolumeAggregator {
                 formula = inDay.filter { it.type == FeedType.FORMULA }.sumOf { it.amountMl },
                 breastMilk = inDay.filter { it.type == FeedType.BREAST_MILK }.sumOf { it.amountMl },
                 pumped = inDay.filter { it.type == FeedType.PUMPED }.sumOf { it.amountMl },
-                diaperCount = inDay.count { it.type == FeedType.DIAPER }
+                diaperCount = inDay.count { it.type == FeedType.DIAPER },
+                sleepMinutes = inDay.filter { it.type == FeedType.SLEEP }.sumOf { it.amountMl }
             )
         }
     }

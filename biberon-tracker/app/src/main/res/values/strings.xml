@@ -61,7 +61,21 @@
     <string name="type_breast">Lait maternel</string>
     <string name="type_pumped">Tirage de lait</string>
     <string name="type_diaper">Couche</string>
+    <string name="type_sleep">Sommeil</string>
     <string name="count_hint">Nombre</string>
+    <string name="sleep_duration_hint">Durée (minutes)</string>
+    <string name="diaper_state_label">État de la couche</string>
+    <string name="diaper_wet">Mouillée</string>
+    <string name="diaper_dirty">Sale</string>
+    <string name="diaper_mixed">Mixte</string>
+    <string name="diaper_dry">Sèche</string>
+    <string name="sleep_started">Sommeil démarré 😴</string>
+    <string name="sleep_stopped">Sommeil enregistré ✓</string>
+    <string name="sleep_running">😴 Sommeil en cours depuis %1$s</string>
+    <string name="quick_sleep">Sommeil</string>
+    <string name="quick_wake">Réveil</string>
+    <string name="unit_min">min</string>
+    <string name="sleep_summary">😴 A dormi %1$s, %2$d fois</string>
 
     <string name="import_type_title">Contenu du CSV</string>
     <string name="import_type_help">Le fichier importé contient des données de quel type ?</string>
@@ -81,7 +95,7 @@
 
     <string name="import_done">%1$d prise(s) importée(s)</string>
     <string name="import_empty">Aucune ligne valide trouvée dans le fichier</string>
-    <string name="import_error">Impossible de lire le fichier</string>
+    <string name="import_error">Impossible de lire le fichier : %1$s</string>
     <string name="export_done">Export terminé</string>
     <string name="export_error">Impossible d\'écrire le fichier</string>
 

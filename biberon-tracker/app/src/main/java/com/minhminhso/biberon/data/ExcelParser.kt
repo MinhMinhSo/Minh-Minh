@@ -2,7 +2,6 @@ package com.minhminhso.biberon.data
 
 import android.content.Context
 import android.net.Uri
-import android.provider.OpenableColumns
 import android.util.Xml
 import jxl.DateCell
 import jxl.NumberCell
@@ -23,17 +22,22 @@ object ExcelParser {
     private const val EXCEL_SERIAL_MIN = 20000.0
     private const val EXCEL_SERIAL_MAX = 80000.0
 
-    fun parse(context: Context, uri: Uri): List<CsvHelper.ParsedFeed> {
-        return if (isLegacyXls(context, uri)) {
-            context.contentResolver.openInputStream(uri)?.use { parseXls(it) } ?: emptyList()
-        } else {
-            val sharedStrings = context.contentResolver.openInputStream(uri)
-                ?.use { readSharedStrings(it) } ?: emptyList()
-            context.contentResolver.openInputStream(uri)
-                ?.use { CsvHelper.parse(rowsToCsvLines(readSheet(it, sharedStrings))) }
-                ?: emptyList()
+    private enum class Kind { XLS, XLSX, CSV }
+
+    fun parse(context: Context, uri: Uri): List<CsvHelper.ParsedFeed> =
+        when (detectKind(context, uri)) {
+            Kind.XLS -> context.contentResolver.openInputStream(uri)
+                ?.use { parseXls(it) } ?: emptyList()
+            Kind.XLSX -> {
+                val sharedStrings = context.contentResolver.openInputStream(uri)
+                    ?.use { readSharedStrings(it) } ?: emptyList()
+                context.contentResolver.openInputStream(uri)
+                    ?.use { CsvHelper.parse(rowsToCsvLines(readSheet(it, sharedStrings))) }
+                    ?: emptyList()
+            }
+            Kind.CSV -> context.contentResolver.openInputStream(uri)
+                ?.bufferedReader()?.use { CsvHelper.parse(it.readText()) } ?: emptyList()
         }
-    }
 
     fun excelSerialToMillis(serial: Double): Long =
         ((serial - 25569.0) * 86400000.0).roundToLong()
@@ -53,17 +57,25 @@ object ExcelParser {
         }
     }
 
-    private fun isLegacyXls(context: Context, uri: Uri): Boolean {
-        val mime = context.contentResolver.getType(uri)
-        if (mime == "application/vnd.ms-excel") return true
-        if (mime?.contains("spreadsheetml") == true) return false
-        val name = displayName(context, uri)?.lowercase() ?: return false
-        return name.endsWith(".xls") && !name.endsWith(".xlsx")
+    private fun detectKind(context: Context, uri: Uri): Kind {
+        val header = context.contentResolver.openInputStream(uri)?.use { input ->
+            val buffer = ByteArray(8)
+            var read = 0
+            while (read < buffer.size) {
+                val r = input.read(buffer, read, buffer.size - read)
+                if (r < 0) break
+                read += r
+            }
+            buffer.copyOf(read)
+        } ?: ByteArray(0)
+        return when {
+            header.size >= 4 &&
+                header[0] == 0xD0.toByte() && header[1] == 0xCF.toByte() &&
+                header[2] == 0x11.toByte() && header[3] == 0xE0.toByte() -> Kind.XLS
+            header.size >= 2 && header[0] == 'P'.code.toByte() && header[1] == 'K'.code.toByte() -> Kind.XLSX
+            else -> Kind.CSV
+        }
     }
-
-    private fun displayName(context: Context, uri: Uri): String? =
-        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-            ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
 
     private fun parseXls(input: InputStream): List<CsvHelper.ParsedFeed> {
         val workbook = Workbook.getWorkbook(input)

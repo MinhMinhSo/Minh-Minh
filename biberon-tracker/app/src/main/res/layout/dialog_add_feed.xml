@@ -58,6 +58,62 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/type_diaper" />
+
+        <RadioButton
+            android:id="@+id/radio_sleep"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/type_sleep" />
+    </RadioGroup>
+
+    <TextView
+        android:id="@+id/label_diaper_state"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/diaper_state_label"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <RadioGroup
+        android:id="@+id/radio_group_diaper_state"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <RadioButton
+            android:id="@+id/radio_state_wet"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:checked="true"
+            android:text="@string/diaper_wet"
+            android:textSize="13sp" />
+
+        <RadioButton
+            android:id="@+id/radio_state_dirty"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/diaper_dirty"
+            android:textSize="13sp" />
+
+        <RadioButton
+            android:id="@+id/radio_state_mixed"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/diaper_mixed"
+            android:textSize="13sp" />
+
+        <RadioButton
+            android:id="@+id/radio_state_dry"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/diaper_dry"
+            android:textSize="13sp" />
     </RadioGroup>
 
     <TextView

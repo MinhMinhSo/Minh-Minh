@@ -15,7 +15,7 @@ class BootReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val last = AppDatabase.get(context).feedDao().latest()
+                val last = AppDatabase.get(context).feedDao().latestMilk()
                 if (last != null) {
                     ReminderScheduler.scheduleFrom(context, last.timestamp)
                 }

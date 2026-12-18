@@ -5,6 +5,7 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -14,6 +15,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.DatePicker
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -27,6 +29,7 @@ import com.minhminhso.biberon.data.ExcelParser
 import com.minhminhso.biberon.data.Feed
 import com.minhminhso.biberon.data.FeedRepository
 import com.minhminhso.biberon.data.FeedType
+import com.minhminhso.biberon.data.Formats
 import com.minhminhso.biberon.databinding.ActivityMainBinding
 import com.minhminhso.biberon.databinding.DialogAddFeedBinding
 import com.minhminhso.biberon.databinding.DialogImportBinding
@@ -54,6 +57,7 @@ class MainActivity : AppCompatActivity() {
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
     private var pendingImportUri: Uri? = null
     private var currentFeeds: List<Feed> = emptyList()
+    private var historyFilter: FeedType? = null
     private lateinit var syncManager: SyncManager
 
     private val importCsvLauncher =
@@ -78,7 +82,9 @@ class MainActivity : AppCompatActivity() {
 
     private val exactAlarmLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            refreshReminderStatus(currentFeeds.firstOrNull())
+            refreshReminderStatus(
+                currentFeeds.firstOrNull { it.type != FeedType.SLEEP && it.type != FeedType.DIAPER }
+            )
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -102,6 +108,13 @@ class MainActivity : AppCompatActivity() {
         binding.textSyncBanner.setOnClickListener {
             startActivity(Intent(this, AccountActivity::class.java))
         }
+        binding.tabAll.setOnClickListener { setHistoryFilter(null) }
+        binding.tabFormula.setOnClickListener { setHistoryFilter(FeedType.FORMULA) }
+        binding.tabBreast.setOnClickListener { setHistoryFilter(FeedType.BREAST_MILK) }
+        binding.tabPumped.setOnClickListener { setHistoryFilter(FeedType.PUMPED) }
+        binding.tabDiaper.setOnClickListener { setHistoryFilter(FeedType.DIAPER) }
+        binding.tabSleep.setOnClickListener { setHistoryFilter(FeedType.SLEEP) }
+        binding.btnQuickSleep.setOnClickListener { toggleSleep() }
 
         lifecycleScope.launch {
             repository.withEmptyUuid().forEach { feed ->
@@ -109,10 +122,10 @@ class MainActivity : AppCompatActivity() {
             }
             repository.observeAll().collect { feeds ->
                 currentFeeds = feeds
-                adapter.submitList(buildHistoryRows(feeds))
+                adapter.submitList(buildHistoryRows(feeds, historyFilter))
                 binding.textEmpty.visibility = if (feeds.isEmpty()) View.VISIBLE else View.GONE
                 binding.recyclerFeed.visibility = if (feeds.isEmpty()) View.GONE else View.VISIBLE
-                refreshReminderStatus(feeds.firstOrNull())
+                refreshReminderStatus(feeds.firstOrNull { it.type != FeedType.SLEEP && it.type != FeedType.DIAPER })
             }
         }
 
@@ -124,6 +137,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateSyncBanner()
+        refreshSleepStatus()
     }
 
     private fun updateSyncBanner() {
@@ -140,10 +154,34 @@ class MainActivity : AppCompatActivity() {
         updateSyncBanner()
     }
 
-    private fun buildHistoryRows(feeds: List<Feed>): List<HistoryRow> {
+    private fun setHistoryFilter(type: FeedType?) {
+        historyFilter = type
+        styleHistoryTabs()
+        adapter.submitList(buildHistoryRows(currentFeeds, historyFilter))
+    }
+
+    private fun styleHistoryTabs() {
+        styleTab(binding.tabAll, historyFilter == null, getString(R.string.chart_filter_all))
+        styleTab(binding.tabFormula, historyFilter == FeedType.FORMULA, "🍼")
+        styleTab(binding.tabBreast, historyFilter == FeedType.BREAST_MILK, "🤱")
+        styleTab(binding.tabPumped, historyFilter == FeedType.PUMPED, "💧")
+        styleTab(binding.tabDiaper, historyFilter == FeedType.DIAPER, "🧷")
+        styleTab(binding.tabSleep, historyFilter == FeedType.SLEEP, "😴")
+    }
+
+    private fun styleTab(view: TextView, selected: Boolean, text: String) {
+        view.text = text
+        view.setBackgroundResource(if (selected) R.drawable.tab_selected else android.R.color.transparent)
+        view.setTextColor(
+            if (selected) ContextCompat.getColor(this, R.color.primary) else Color.WHITE
+        )
+    }
+
+    private fun buildHistoryRows(feeds: List<Feed>, filter: FeedType?): List<HistoryRow> {
         val zone = ZoneId.systemDefault()
         val rows = mutableListOf<HistoryRow>()
-        val byDay = feeds.groupBy { feed ->
+        val visible = if (filter == null) feeds else feeds.filter { it.type == filter }
+        val byDay = visible.groupBy { feed ->
             Instant.ofEpochMilli(feed.timestamp).atZone(zone).toLocalDate()
         }
         for ((date, dayFeeds) in byDay) {
@@ -169,7 +207,15 @@ class MainActivity : AppCompatActivity() {
         }
         val diapers = dayFeeds.filter { it.type == FeedType.DIAPER }
         if (diapers.isNotEmpty()) {
-            parts.add("🧷 ${diapers.size} ${getString(R.string.unit_diapers)}")
+            val byState = diapers.groupBy { it.note }
+                .entries
+                .joinToString(", ") { "${it.key.lowercase()} ${it.size}" }
+                .ifEmpty { "${diapers.size} couche(s)" }
+            parts.add("🧷 ${diapers.size} ${getString(R.string.unit_diapers)} ($byState)")
+        }
+        val sleeps = dayFeeds.filter { it.type == FeedType.SLEEP }
+        if (sleeps.isNotEmpty()) {
+            parts.add(getString(R.string.sleep_summary, Formats.duration(sleeps.sumOf { it.amountMl }), sleeps.size))
         }
         return if (parts.isEmpty()) getString(R.string.day_no_entries) else parts.joinToString("\n")
     }
@@ -241,10 +287,11 @@ class MainActivity : AppCompatActivity() {
             FeedType.BREAST_MILK -> dialogBinding.radioBreast.isChecked = true
             FeedType.PUMPED -> dialogBinding.radioPumped.isChecked = true
             FeedType.DIAPER -> dialogBinding.radioDiaper.isChecked = true
+            FeedType.SLEEP -> dialogBinding.radioSleep.isChecked = true
         }
-        updateAmountHint(dialogBinding)
+        configureTypeUi(dialogBinding)
         dialogBinding.radioGroupType.setOnCheckedChangeListener { _, _ ->
-            updateAmountHint(dialogBinding)
+            configureTypeUi(dialogBinding)
         }
 
         dialogBinding.textTime.setOnClickListener {
@@ -280,11 +327,22 @@ class MainActivity : AppCompatActivity() {
                     R.id.radio_breast -> FeedType.BREAST_MILK
                     R.id.radio_pumped -> FeedType.PUMPED
                     R.id.radio_diaper -> FeedType.DIAPER
+                    R.id.radio_sleep -> FeedType.SLEEP
                     else -> FeedType.FORMULA
                 }
                 val amount = dialogBinding.editAmount.text?.toString()?.trim()?.toIntOrNull() ?: 0
                 if (amount > 0) {
-                    saveFeed(Feed(timestamp = calendar.timeInMillis, amountMl = amount, type = type))
+                    val note = if (type == FeedType.DIAPER) {
+                        when (dialogBinding.radioGroupDiaperState.checkedRadioButtonId) {
+                            R.id.radio_state_dirty -> getString(R.string.diaper_dirty)
+                            R.id.radio_state_mixed -> getString(R.string.diaper_mixed)
+                            R.id.radio_state_dry -> getString(R.string.diaper_dry)
+                            else -> getString(R.string.diaper_wet)
+                        }
+                    } else {
+                        ""
+                    }
+                    saveFeed(Feed(timestamp = calendar.timeInMillis, amountMl = amount, note = note, type = type))
                 } else {
                     Toast.makeText(this, R.string.amount_invalid, Toast.LENGTH_SHORT).show()
                 }
@@ -293,11 +351,23 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun updateAmountHint(dialogBinding: DialogAddFeedBinding) {
-        dialogBinding.amountLayout.hint = if (dialogBinding.radioDiaper.isChecked) {
-            getString(R.string.count_hint)
-        } else {
-            getString(R.string.amount_hint)
+    private fun configureTypeUi(dialogBinding: DialogAddFeedBinding) {
+        when (dialogBinding.radioGroupType.checkedRadioButtonId) {
+            R.id.radio_diaper -> {
+                dialogBinding.amountLayout.hint = getString(R.string.count_hint)
+                dialogBinding.labelDiaperState.visibility = View.VISIBLE
+                dialogBinding.radioGroupDiaperState.visibility = View.VISIBLE
+            }
+            R.id.radio_sleep -> {
+                dialogBinding.amountLayout.hint = getString(R.string.sleep_duration_hint)
+                dialogBinding.labelDiaperState.visibility = View.GONE
+                dialogBinding.radioGroupDiaperState.visibility = View.GONE
+            }
+            else -> {
+                dialogBinding.amountLayout.hint = getString(R.string.amount_hint)
+                dialogBinding.labelDiaperState.visibility = View.GONE
+                dialogBinding.radioGroupDiaperState.visibility = View.GONE
+            }
         }
     }
 
@@ -327,15 +397,51 @@ class MainActivity : AppCompatActivity() {
     }
 
     private suspend fun refreshAfterDataChange() {
-        val latest = repository.latest()
-        if (latest != null) {
-            ReminderScheduler.scheduleFrom(this, latest.timestamp)
+        val latestMilk = repository.latestMilk()
+        if (latestMilk != null) {
+            ReminderScheduler.scheduleFrom(this, latestMilk.timestamp)
         } else {
             ReminderScheduler.cancel(this)
         }
-        QuickAddWidget.updateAll(this, latest)
-        refreshReminderStatus(latest)
+        QuickAddWidget.updateAll(this, repository.latest())
+        refreshReminderStatus(latestMilk)
+        refreshSleepStatus()
         trySync()
+    }
+
+    private fun toggleSleep() {
+        val prefs = getSharedPreferences(SLEEP_PREFS, MODE_PRIVATE)
+        val start = prefs.getLong(KEY_SLEEP_START, 0L)
+        if (start > 0L) {
+            val minutes = ((System.currentTimeMillis() - start) / 60000L).toInt().coerceAtLeast(1)
+            prefs.edit().remove(KEY_SLEEP_START).apply()
+            lifecycleScope.launch {
+                repository.add(
+                    Feed(timestamp = start, amountMl = minutes, type = FeedType.SLEEP),
+                    SyncManager.userEmail() ?: ""
+                )
+                Toast.makeText(this@MainActivity, R.string.sleep_stopped, Toast.LENGTH_SHORT).show()
+                refreshAfterDataChange()
+            }
+        } else {
+            prefs.edit().putLong(KEY_SLEEP_START, System.currentTimeMillis()).apply()
+            Toast.makeText(this, R.string.sleep_started, Toast.LENGTH_SHORT).show()
+            refreshSleepStatus()
+        }
+    }
+
+    private fun refreshSleepStatus() {
+        val prefs = getSharedPreferences(SLEEP_PREFS, MODE_PRIVATE)
+        val start = prefs.getLong(KEY_SLEEP_START, 0L)
+        if (start > 0L) {
+            val minutes = ((System.currentTimeMillis() - start) / 60000L).toInt().coerceAtLeast(1)
+            binding.textSleepStatus.text = getString(R.string.sleep_running, Formats.duration(minutes))
+            binding.textSleepStatus.visibility = View.VISIBLE
+            binding.textQuickSleepLabel.text = getString(R.string.quick_wake)
+        } else {
+            binding.textSleepStatus.visibility = View.GONE
+            binding.textQuickSleepLabel.text = getString(R.string.quick_sleep)
+        }
     }
 
     private fun showImportTypeDialog() {
@@ -399,18 +505,16 @@ class MainActivity : AppCompatActivity() {
     private fun importFrom(uri: Uri, type: FeedType) {
         lifecycleScope.launch {
             val parsed: List<CsvHelper.ParsedFeed>? = try {
-                if (isExcelFile(uri)) {
-                    ExcelParser.parse(this@MainActivity, uri)
-                } else {
-                    contentResolver.openInputStream(uri)?.bufferedReader()?.use { CsvHelper.parse(it.readText()) }
-                }
-            } catch (_: Exception) {
+                ExcelParser.parse(this@MainActivity, uri)
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@MainActivity,
+                    getString(R.string.import_error, e.message ?: "?"),
+                    Toast.LENGTH_LONG
+                ).show()
                 null
             }
-            if (parsed == null) {
-                Toast.makeText(this@MainActivity, R.string.import_error, Toast.LENGTH_LONG).show()
-                return@launch
-            }
+            if (parsed == null) return@launch
             if (parsed.isEmpty()) {
                 Toast.makeText(this@MainActivity, R.string.import_empty, Toast.LENGTH_LONG).show()
                 return@launch
@@ -420,19 +524,6 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this@MainActivity, getString(R.string.import_done, added), Toast.LENGTH_LONG).show()
         }
     }
-
-    private fun isExcelFile(uri: Uri): Boolean {
-        val name = queryDisplayName(uri)?.lowercase()
-        if (name != null) {
-            if (name.endsWith(".xls") || name.endsWith(".xlsx") || name.endsWith(".xlsm")) return true
-        }
-        val mime = contentResolver.getType(uri) ?: return false
-        return mime.contains("ms-excel") || mime.contains("spreadsheetml")
-    }
-
-    private fun queryDisplayName(uri: Uri): String? =
-        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
-            ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
 
     private fun exportTo(uri: Uri) {
         lifecycleScope.launch {
@@ -464,5 +555,10 @@ class MainActivity : AppCompatActivity() {
             next <= System.currentTimeMillis() -> getString(R.string.reminder_imminent)
             else -> getString(R.string.next_reminder_at, timeFormat.format(Date(next)))
         }
+    }
+
+    companion object {
+        private const val SLEEP_PREFS = "sleep_prefs"
+        private const val KEY_SLEEP_START = "sleep_start"
     }
 }

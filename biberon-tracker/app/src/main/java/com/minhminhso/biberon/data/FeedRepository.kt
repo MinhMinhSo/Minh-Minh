@@ -9,6 +9,8 @@ class FeedRepository(private val dao: FeedDao) {
 
     suspend fun latest(): Feed? = dao.latest()
 
+    suspend fun latestMilk(): Feed? = dao.latestMilk()
+
     suspend fun add(feed: Feed, author: String = "") {
         dao.insert(
             feed.copy(

@@ -72,6 +72,7 @@ class FeedAdapter(
             val context = binding.root.context
             binding.textAmount.text = when (feed.type) {
                 FeedType.DIAPER -> feed.amountMl.toString()
+                FeedType.SLEEP -> com.minhminhso.biberon.data.Formats.duration(feed.amountMl)
                 else -> "${feed.amountMl} ml"
             }
             binding.textType.text = context.getString(feed.type.labelRes())
@@ -83,6 +84,7 @@ class FeedAdapter(
                         FeedType.BREAST_MILK -> R.color.type_text_breast
                         FeedType.PUMPED -> R.color.type_text_pumped
                         FeedType.DIAPER -> R.color.type_text_diaper
+                        FeedType.SLEEP -> R.color.type_text_sleep
                     }
                 )
             )
