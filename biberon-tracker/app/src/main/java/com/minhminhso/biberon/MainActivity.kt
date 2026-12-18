@@ -1,6 +1,7 @@
 package com.minhminhso.biberon
 
 import android.Manifest
+import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -62,7 +63,7 @@ class MainActivity : AppCompatActivity() {
 
     private val exactAlarmLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            refreshReminderStatus()
+            refreshReminderStatus(adapter.currentList.firstOrNull())
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
