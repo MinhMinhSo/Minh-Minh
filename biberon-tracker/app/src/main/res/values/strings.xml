@@ -169,4 +169,8 @@
     <string name="notif_pred_feed_text">D’après les derniers jours, un biberon est probable en ce moment</string>
     <string name="notif_pred_wake_title">Réveil possible</string>
     <string name="notif_pred_wake_text">D’après les siestes récentes, bébé pourrait se réveiller</string>
+
+    <string name="import_type_title">Valider l’import</string>
+    <string name="import_detected">Contenu détecté :</string>
+    <string name="import_auto">🤖 Détection automatique (recommandé)</string>
 </resources>
