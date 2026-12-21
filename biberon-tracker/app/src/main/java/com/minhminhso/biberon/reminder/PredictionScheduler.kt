@@ -30,10 +30,10 @@ object PredictionScheduler {
         val feedAt = analysis.nextFeedAt?.takeIf { it in now + MIN_LEAD_MS until now + MAX_HORIZON_MS }
         val wakeAt = analysis.wakeAt?.takeIf { it in now + MIN_LEAD_MS until now + MAX_HORIZON_MS }
         feedAt?.let {
-            am.setInexactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, it, feedPendingIntent(context))
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, it, feedPendingIntent(context))
         }
         wakeAt?.let {
-            am.setInexactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, it, wakePendingIntent(context))
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, it, wakePendingIntent(context))
         }
         prefs(context).edit()
             .putLong(KEY_FEED_AT, feedAt ?: 0L)
