@@ -14,7 +14,7 @@ import com.minhminhso.biberon.data.CsvHelper
 import com.minhminhso.biberon.data.FeedRepository
 import com.minhminhso.biberon.data.FeedType
 import com.minhminhso.biberon.data.Formats
-import com.minhminhso.biberon.data.SyncManager
+import com.minhminhso.biberon.sync.SyncManager
 import com.minhminhso.biberon.databinding.ActivityImportPreviewBinding
 import com.minhminhso.biberon.databinding.ItemImportRowBinding
 import kotlinx.coroutines.launch
