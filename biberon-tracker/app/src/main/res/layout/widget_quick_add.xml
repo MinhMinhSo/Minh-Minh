@@ -25,6 +25,16 @@
         android:textSize="12sp"
         android:textStyle="bold" />
 
+    <Chronometer
+        android:id="@+id/widget_chrono_sleep"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="#B2DFDB"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

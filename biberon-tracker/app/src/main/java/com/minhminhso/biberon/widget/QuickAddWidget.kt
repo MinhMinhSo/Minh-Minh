@@ -6,6 +6,8 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
+import android.view.View
 import android.widget.RemoteViews
 import com.minhminhso.biberon.MainActivity
 import com.minhminhso.biberon.R
@@ -72,6 +74,18 @@ class QuickAddWidget : AppWidgetProvider() {
                 clickIntent(context, FeedType.PUMPED, 103)
             )
             val sleepStart = SleepTracker.runningStart(context)
+            if (sleepStart > 0L) {
+                views.setViewVisibility(R.id.widget_chrono_sleep, View.VISIBLE)
+                val elapsed = System.currentTimeMillis() - sleepStart
+                views.setChronometer(
+                    R.id.widget_chrono_sleep,
+                    SystemClock.elapsedRealtime() - elapsed,
+                    "😴 %s",
+                    true
+                )
+            } else {
+                views.setViewVisibility(R.id.widget_chrono_sleep, View.GONE)
+            }
             views.setTextViewText(
                 R.id.widget_btn_sleep,
                 if (sleepStart > 0L) context.getString(R.string.widget_sleep_stop)
@@ -79,18 +93,25 @@ class QuickAddWidget : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(
                 R.id.widget_btn_sleep,
-                clickIntent(context, null, 104)
+                toggleSleepIntent(context)
             )
             return views
         }
 
-        private fun clickIntent(context: Context, type: FeedType?, requestCode: Int): PendingIntent =
+        private fun toggleSleepIntent(context: Context): PendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                104,
+                Intent(context, WidgetSleepReceiver::class.java)
+                    .setAction(WidgetSleepReceiver.ACTION_TOGGLE_SLEEP),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+        private fun clickIntent(context: Context, type: FeedType, requestCode: Int): PendingIntent =
             PendingIntent.getActivity(
                 context,
                 requestCode,
-                Intent(context, MainActivity::class.java)
-                    .putExtra(EXTRA_FEED_TYPE, type?.name)
-                    .putExtra(EXTRA_TOGGLE_SLEEP, type == null),
+                Intent(context, MainActivity::class.java).putExtra(EXTRA_FEED_TYPE, type.name),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
@@ -114,11 +135,6 @@ class QuickAddWidget : AppWidgetProvider() {
         }
 
         private fun elapsedText(context: Context, last: Feed?): String {
-            val sleepStart = SleepTracker.runningStart(context)
-            if (sleepStart > 0L) {
-                val minutes = ((System.currentTimeMillis() - sleepStart) / 60000L).toInt().coerceAtLeast(1)
-                return context.getString(R.string.widget_sleep_running, Formats.duration(minutes))
-            }
             if (last == null) return ""
             val minutes = ((System.currentTimeMillis() - last.timestamp) / 60000L).toInt().coerceAtLeast(1)
             return context.getString(R.string.widget_elapsed, Formats.duration(minutes))
