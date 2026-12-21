@@ -40,6 +40,9 @@ import com.minhminhso.biberon.reminder.ReminderScheduler
 import com.minhminhso.biberon.sync.SyncManager
 import com.minhminhso.biberon.ui.FeedAdapter
 import com.minhminhso.biberon.ui.HistoryRow
+import com.minhminhso.biberon.ui.ImportPreviewActivity
+import com.minhminhso.biberon.ui.ImportPreviewHolder
+import com.minhminhso.biberon.ui.PreviewRow
 import com.minhminhso.biberon.widget.QuickAddWidget
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -684,68 +687,11 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this@MainActivity, R.string.import_empty, Toast.LENGTH_LONG).show()
                 return@launch
             }
-            showImportValidationDialog(parsed, fallbackType)
+            ImportPreviewHolder.rows = parsed.map { PreviewRow(it) }
+            startActivity(Intent(this@MainActivity, ImportPreviewActivity::class.java))
         }
     }
 
-    private fun showImportValidationDialog(
-        parsed: List<CsvHelper.ParsedFeed>,
-        fallbackType: FeedType
-    ) {
-        val counts = parsed.groupingBy { it.type ?: fallbackType }.eachCount()
-        val summary = counts.entries
-            .sortedByDescending { it.value }
-            .joinToString("\n") { "${typeEmoji(it.key)} ${getString(it.key.labelRes())} : ${it.value}" }
-
-        val types = listOf<FeedType?>(
-            null,
-            FeedType.FORMULA,
-            FeedType.BREAST_MILK,
-            FeedType.PUMPED,
-            FeedType.NURSING,
-            FeedType.DIAPER,
-            FeedType.SLEEP,
-            FeedType.MEDICATION
-        )
-        val labels = listOf(getString(R.string.import_auto)) + types.drop(1).map {
-            "${typeEmoji(it!!)} ${getString(it.labelRes())}"
-        }
-        var selected = 0
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.import_type_title)
-            .setMessage(getString(R.string.import_detected) + "\n" + summary)
-            .setSingleChoiceItems(labels.toTypedArray(), 0) { _, which -> selected = which }
-            .setPositiveButton(R.string.menu_import) { _, _ ->
-                val override = types[selected]
-                lifecycleScope.launch {
-                    val added = repository.importAll(
-                        parsed,
-                        override ?: fallbackType,
-                        SyncManager.userEmail() ?: ""
-                    )
-                    refreshAfterDataChange()
-                    Toast.makeText(
-                        this@MainActivity,
-                        getString(R.string.import_done, added),
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    private fun typeEmoji(type: FeedType): String = when (type) {
-        FeedType.FORMULA -> "🍼"
-        FeedType.BREAST_MILK -> "🤱"
-        FeedType.PUMPED -> "💧"
-        FeedType.NURSING -> "🤱"
-        FeedType.DIAPER -> "🧷"
-        FeedType.SLEEP -> "😴"
-        FeedType.MEDICATION -> "💊"
-        else -> "•"
-    }
 
     private fun exportTo(uri: Uri) {
         lifecycleScope.launch {
