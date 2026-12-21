@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.minhminhso.biberon.data.AppDatabase
+import com.minhminhso.biberon.data.ScheduleAnalyzer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -19,6 +20,11 @@ class BootReceiver : BroadcastReceiver() {
                 if (last != null) {
                     ReminderScheduler.scheduleFrom(context, last.timestamp)
                 }
+                val feeds = AppDatabase.get(context).feedDao().all()
+                PredictionScheduler.reschedule(
+                    context,
+                    ScheduleAnalyzer.analyze(System.currentTimeMillis(), feeds)
+                )
             } finally {
                 pendingResult.finish()
             }

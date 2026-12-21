@@ -30,10 +30,12 @@ import com.minhminhso.biberon.data.Feed
 import com.minhminhso.biberon.data.FeedRepository
 import com.minhminhso.biberon.data.FeedType
 import com.minhminhso.biberon.data.Formats
+import com.minhminhso.biberon.data.ScheduleAnalyzer
 import com.minhminhso.biberon.data.SleepTracker
 import com.minhminhso.biberon.databinding.ActivityMainBinding
 import com.minhminhso.biberon.databinding.DialogAddFeedBinding
 import com.minhminhso.biberon.databinding.DialogReminderBinding
+import com.minhminhso.biberon.reminder.PredictionScheduler
 import com.minhminhso.biberon.reminder.ReminderScheduler
 import com.minhminhso.biberon.sync.SyncManager
 import com.minhminhso.biberon.ui.FeedAdapter
@@ -140,6 +142,7 @@ class MainActivity : AppCompatActivity() {
                 binding.textEmpty.visibility = if (feeds.isEmpty()) View.VISIBLE else View.GONE
                 binding.recyclerFeed.visibility = if (feeds.isEmpty()) View.GONE else View.VISIBLE
                 refreshReminderStatus(feeds.firstOrNull { it.type.isFeed })
+                updateAnalysis()
             }
         }
 
@@ -504,6 +507,7 @@ class MainActivity : AppCompatActivity() {
         refreshReminderStatus(latestMilk)
         refreshSleepStatus()
         refreshNursingStatus()
+        updateAnalysis()
         trySync()
     }
 
@@ -537,6 +541,43 @@ class MainActivity : AppCompatActivity() {
             binding.textSleepStatus.visibility = View.GONE
             binding.textQuickSleepLabel.text = getString(R.string.quick_sleep)
         }
+    }
+
+    private fun updateAnalysis() {
+        val analysis = ScheduleAnalyzer.analyze(
+            System.currentTimeMillis(),
+            currentFeeds,
+            sleepingSince = SleepTracker.runningStart(this)
+        )
+        val lines = mutableListOf<String>()
+        analysis.nextFeedAt?.let {
+            val interval = analysis.feedIntervalMinutes?.let { m -> Formats.duration(m) } ?: ""
+            lines.add(getString(R.string.analysis_next_feed, timeFormat.format(Date(it)), interval))
+        }
+        analysis.wakeAt?.let {
+            val line = if (analysis.sleepDurationMinutes != null) {
+                getString(
+                    R.string.analysis_wake_sleeping,
+                    timeFormat.format(Date(it)),
+                    Formats.duration(analysis.sleepDurationMinutes)
+                )
+            } else {
+                getString(R.string.analysis_wake_morning, timeFormat.format(Date(it)))
+            }
+            lines.add(line)
+        }
+        if (analysis.feedTimesMinutesOfDay.isNotEmpty()) {
+            val times = analysis.feedTimesMinutesOfDay
+                .joinToString(" · ") { String.format(Locale.getDefault(), "%02d:%02d", it / 60, it % 60) }
+            lines.add(getString(R.string.analysis_habits, times))
+        }
+        if (lines.isEmpty()) {
+            binding.cardAnalysis.visibility = View.GONE
+        } else {
+            binding.cardAnalysis.visibility = View.VISIBLE
+            binding.textAnalysis.text = lines.joinToString("\n")
+        }
+        PredictionScheduler.reschedule(this, analysis)
     }
 
     private fun toggleNursing() {
@@ -575,8 +616,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun refreshNursingStatus() {
-        val running = SleepTracker.runningNursing(this)
+    private fun refreshNursingStatus() {        val running = SleepTracker.runningNursing(this)
         if (running != null) {
             val (start, _) = running
             val minutes = ((System.currentTimeMillis() - start) / 60000L).toInt().coerceAtLeast(1)

@@ -158,4 +158,15 @@
     <string name="nursing_running">🤱 Tétée en cours · %1$s</string>
     <string name="nursing_summary">🤱 Tétées : %1$d fois, %2$s</string>
     <string name="medication_summary">💊 %1$d médicament(s)</string>
+
+    <string name="analysis_title">🔮 Analyses</string>
+    <string name="analysis_next_feed">🍼 Prochain biberon probable : ~%1$s (toutes les %2$s)</string>
+    <string name="analysis_wake_sleeping">😴 Réveil probable : ~%1$s (siestes de %2$s en médiane)</string>
+    <string name="analysis_wake_morning">😴 Réveil du matin habituel : ~%1$s</string>
+    <string name="analysis_habits">⏰ Biberons habituels : %1$s</string>
+    <string name="channel_predictions">Analyses prédictives</string>
+    <string name="notif_pred_feed_title">Moment possible du biberon</string>
+    <string name="notif_pred_feed_text">D\\'après les derniers jours, un biberon est probable en ce moment</string>
+    <string name="notif_pred_wake_title">Réveil possible</string>
+    <string name="notif_pred_wake_text">D\\'après les siestes récentes, bébé pourrait se réveiller</string>
 </resources>
