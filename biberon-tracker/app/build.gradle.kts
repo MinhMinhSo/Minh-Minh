@@ -12,8 +12,8 @@ android {
         applicationId = "com.minhminhso.biberon"
         minSdk = 26
         targetSdk = 34
-        versionCode = 14
-        versionName = "2.4"
+        versionCode = 15
+        versionName = "2.5"
 
         buildConfigField(
             "String",
@@ -30,6 +30,16 @@ android {
             "FIREBASE_APP_ID",
             "\"${project.findProperty("firebaseAppId")?.toString() ?: ""}\""
         )
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+            storeType = "PKCS12"
+        }
     }
 
     buildTypes {
