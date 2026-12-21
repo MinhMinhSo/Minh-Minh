@@ -10,6 +10,7 @@ import com.minhminhso.biberon.data.AppDatabase
 import com.minhminhso.biberon.data.Feed
 import com.minhminhso.biberon.data.FeedRepository
 import com.minhminhso.biberon.data.FeedType
+import com.minhminhso.biberon.data.Formats
 import com.minhminhso.biberon.data.VolumeAggregator
 import com.minhminhso.biberon.databinding.ActivityChartBinding
 import com.minhminhso.biberon.ui.ChartDay
@@ -40,6 +41,7 @@ class ChartActivity : AppCompatActivity() {
         binding.chipPumped.setOnClickListener { setFilter(FeedType.PUMPED) }
         binding.chipDiaper.setOnClickListener { setFilter(FeedType.DIAPER) }
         binding.chipSleep.setOnClickListener { setFilter(FeedType.SLEEP) }
+        binding.chipNursing.setOnClickListener { setFilter(FeedType.NURSING) }
 
         binding.btnWeek.setOnClickListener { setPeriod(7) }
         binding.btnMonth.setOnClickListener { setPeriod(30) }
@@ -49,6 +51,22 @@ class ChartActivity : AppCompatActivity() {
             repository.observeAll().collect { feeds ->
                 latestFeeds = feeds
                 render()
+            }
+        }
+        lifecycleScope.launch {
+            val dao = AppDatabase.get(this@ChartActivity).feedDao()
+            val weight = dao.latestOfType(FeedType.WEIGHT)
+            val height = dao.latestOfType(FeedType.HEIGHT)
+            val temperature = dao.latestOfType(FeedType.TEMPERATURE)
+            val parts = mutableListOf<String>()
+            weight?.let { parts.add("⚖️ " + Formats.weight(it.amountMl)) }
+            height?.let { parts.add("📏 " + Formats.height(it.amountMl)) }
+            temperature?.let { parts.add("🌡️ " + Formats.temperature(it.amountMl)) }
+            if (parts.isEmpty()) {
+                binding.textMeasurements.visibility = View.GONE
+            } else {
+                binding.textMeasurements.visibility = View.VISIBLE
+                binding.textMeasurements.text = parts.joinToString("   ·   ")
             }
         }
     }
@@ -71,6 +89,8 @@ class ChartActivity : AppCompatActivity() {
         stylePill(binding.chipBreast, filter == FeedType.BREAST_MILK)
         stylePill(binding.chipPumped, filter == FeedType.PUMPED)
         stylePill(binding.chipDiaper, filter == FeedType.DIAPER)
+        stylePill(binding.chipSleep, filter == FeedType.SLEEP)
+        stylePill(binding.chipNursing, filter == FeedType.NURSING)
     }
 
     private fun stylePeriods() {
@@ -92,6 +112,7 @@ class ChartActivity : AppCompatActivity() {
         val colorPumped = ContextCompat.getColor(this, R.color.chart_pumped)
         val colorDiaper = ContextCompat.getColor(this, R.color.chart_diaper)
         val colorSleep = ContextCompat.getColor(this, R.color.chart_sleep)
+        val colorNursing = ContextCompat.getColor(this, R.color.chart_nursing)
 
         val chartDays = days.map { day ->
             val segments = when (filter) {
@@ -105,6 +126,9 @@ class ChartActivity : AppCompatActivity() {
                 FeedType.PUMPED -> listOf(ChartSegment(day.pumped, colorPumped))
                 FeedType.DIAPER -> listOf(ChartSegment(day.diaperCount, colorDiaper))
                 FeedType.SLEEP -> listOf(ChartSegment(day.sleepMinutes, colorSleep))
+                FeedType.NURSING -> listOf(ChartSegment(day.nursingMinutes, colorNursing))
+                FeedType.MEDICATION, FeedType.TEMPERATURE, FeedType.WEIGHT, FeedType.HEIGHT ->
+                    listOf(ChartSegment(0, colorFormula))
             }
             ChartDay(day.dayStart, segments)
         }
@@ -118,6 +142,8 @@ class ChartActivity : AppCompatActivity() {
                 FeedType.PUMPED -> day.pumped
                 FeedType.DIAPER -> day.diaperCount
                 FeedType.SLEEP -> day.sleepMinutes
+                FeedType.NURSING -> day.nursingMinutes
+                FeedType.MEDICATION, FeedType.TEMPERATURE, FeedType.WEIGHT, FeedType.HEIGHT -> 0
             }
         }
         val stats = VolumeAggregator.stats(values)
@@ -125,7 +151,7 @@ class ChartActivity : AppCompatActivity() {
 
         val unitRes = when (filter) {
             FeedType.DIAPER -> R.string.unit_times
-            FeedType.SLEEP -> R.string.unit_min
+            FeedType.SLEEP, FeedType.NURSING -> R.string.unit_min
             else -> R.string.unit_ml
         }
         binding.textChartUnit.setText(unitRes)
@@ -137,6 +163,11 @@ class ChartActivity : AppCompatActivity() {
             FeedType.PUMPED -> getString(R.string.type_pumped)
             FeedType.DIAPER -> getString(R.string.type_diaper)
             FeedType.SLEEP -> getString(R.string.type_sleep)
+            FeedType.NURSING -> getString(R.string.type_nursing)
+            FeedType.MEDICATION -> getString(R.string.type_medication)
+            FeedType.TEMPERATURE -> getString(R.string.type_temperature)
+            FeedType.WEIGHT -> getString(R.string.type_weight)
+            FeedType.HEIGHT -> getString(R.string.type_height)
         }
 
         if (days.isNotEmpty()) {

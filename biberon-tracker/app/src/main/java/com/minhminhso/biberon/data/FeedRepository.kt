@@ -11,6 +11,10 @@ class FeedRepository(private val dao: FeedDao) {
 
     suspend fun latestMilk(): Feed? = dao.latestMilk()
 
+    suspend fun latestOfType(type: FeedType): Feed? = dao.latestOfType(type)
+
+    suspend fun allOfType(type: FeedType): List<Feed> = dao.allOfType(type)
+
     suspend fun add(feed: Feed, author: String = "") {
         dao.insert(
             feed.copy(

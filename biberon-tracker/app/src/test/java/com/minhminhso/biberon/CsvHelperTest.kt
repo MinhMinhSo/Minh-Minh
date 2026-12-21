@@ -125,7 +125,7 @@ class CsvHelperTest {
             "Les deux;Les deux;2026-12-17, 03:58;2026-12-17, 04:03;\n"
         val feeds = CsvHelper.parse(csv, zone)
 
-        assertEquals(4, feeds.size)
+        assertEquals(5, feeds.size)
         assertEquals(FeedType.FORMULA, feeds[0].type)
         assertEquals(100, feeds[0].amountMl)
         assertEquals("formule", feeds[0].note)
@@ -133,7 +133,41 @@ class CsvHelperTest {
         assertEquals(60, feeds[1].amountMl)
         assertEquals(FeedType.PUMPED, feeds[2].type)
         assertEquals(80, feeds[2].amountMl)
-        assertEquals(FeedType.PUMPED, feeds[3].type)
+        assertEquals(FeedType.MEDICATION, feeds[3].type)
         assertEquals(0, feeds[3].amountMl)
+        assertEquals("Inexium", feeds[3].note)
+        assertEquals(FeedType.PUMPED, feeds[4].type)
+        assertEquals(0, feeds[4].amountMl)
+    }
+
+    @Test
+    fun `export round trip keeps the type column`() {
+        val feeds = CsvHelper.parse(
+            "Biberon;2026-12-17, 21:13;100ml, formule\n" +
+                "Température;2026-12-17, 22:00;38,5 °C\n" +
+                "Poids;2026-12-17, 22:05;5,25 kg\n" +
+                "Taille;2026-12-17, 22:06;57,5 cm",
+            zone
+        )
+
+        assertEquals(4, feeds.size)
+        assertEquals(FeedType.TEMPERATURE, feeds[1].type)
+        assertEquals(385, feeds[1].amountMl)
+        assertEquals(FeedType.WEIGHT, feeds[2].type)
+        assertEquals(5250, feeds[2].amountMl)
+        assertEquals(FeedType.HEIGHT, feeds[3].type)
+        assertEquals(575, feeds[3].amountMl)
+
+        val roundTrip = CsvHelper.parse(CsvHelper.toCsv(feeds, zone), zone)
+        assertEquals(4, roundTrip.size)
+        assertEquals(FeedType.FORMULA, roundTrip[0].type)
+        assertEquals(100, roundTrip[0].amountMl)
+        assertEquals("formule", roundTrip[0].note)
+        assertEquals(FeedType.TEMPERATURE, roundTrip[1].type)
+        assertEquals(385, roundTrip[1].amountMl)
+        assertEquals(FeedType.WEIGHT, roundTrip[2].type)
+        assertEquals(5250, roundTrip[2].amountMl)
+        assertEquals(FeedType.HEIGHT, roundTrip[3].type)
+        assertEquals(575, roundTrip[3].amountMl)
     }
 }

@@ -49,20 +49,41 @@ object CsvHelper {
             }
 
             val contentFields = fields.filterIndexed { i, f -> f.isNotEmpty() && parsedDates[i] == null }
-            val info = contentFields.lastOrNull().orEmpty()
+            val typeColumn = contentFields.lastOrNull()?.let { f ->
+                FeedType.values().firstOrNull { it.name == f.uppercase(Locale.ROOT) }
+            }
+            val info = if (typeColumn != null) {
+                contentFields.dropLast(1).lastOrNull().orEmpty()
+            } else {
+                contentFields.lastOrNull().orEmpty()
+            }
 
             val typeFirst = detectType(fields.first())
             val typeLast = detectType(info)
-            val type = when {
+            val type = typeColumn ?: when {
                 typeFirst == FeedType.DIAPER || typeFirst == FeedType.SLEEP -> typeFirst
                 typeLast != null -> typeLast
                 typeFirst != null -> typeFirst
                 else -> null
             }
 
-            val amount = QUANTITY.find(info)?.value?.toIntOrNull()
-                ?: contentFields.firstNotNullOfOrNull { QUANTITY.find(it)?.value?.toIntOrNull() }
-                ?: 0
+            val quantityMatch = QUANTITY.find(info)
+            val hasDecimals = quantityMatch?.value?.contains(',') == true ||
+                quantityMatch?.value?.contains('.') == true
+            val amount: Int = when {
+                quantityMatch == null ->
+                    contentFields.firstNotNullOfOrNull {
+                        QUANTITY.find(it)?.value?.replace(',', '.')?.toDoubleOrNull()?.toInt()
+                    } ?: 0
+                type == FeedType.TEMPERATURE && hasDecimals ->
+                    quantityMatch.value.replace(',', '.').toDoubleOrNull()?.let { (it * 10).toInt() } ?: 0
+                type == FeedType.WEIGHT && hasDecimals ->
+                    quantityMatch.value.replace(',', '.').toDoubleOrNull()?.let { (it * 1000).toInt() } ?: 0
+                type == FeedType.HEIGHT && hasDecimals ->
+                    quantityMatch.value.replace(',', '.').toDoubleOrNull()?.let { (it * 10).toInt() } ?: 0
+                else ->
+                    quantityMatch.value.split(',')[0].split('.')[0].toIntOrNull() ?: 0
+            }
 
             if (type == null && amount == 0) return@forEach
 
@@ -78,14 +99,12 @@ object CsvHelper {
     }
 
     private val SKIP_KEYWORDS = listOf(
-        "médicament", "medicament", "medication", "medicine", "vitamine", "vitamin",
-        "vaccin", "vaccine", "température", "temperature", "poids", "weight",
-        "taille", "height", "notes"
+        "vaccin", "vaccine", "bain", "bath", "promenade", "walk", "notes"
     )
 
-    private val QUANTITY = Regex("\\d+")
-    private val LEADING_QUANTITY = Regex("^\\s*\\d+\\s*(ml|min|h)?\\s*", RegexOption.IGNORE_CASE)
-    private val TRAILING_QUANTITY = Regex("\\s*\\d+\\s*(ml|min)?\\s*$", RegexOption.IGNORE_CASE)
+    private val QUANTITY = Regex("\\d+([.,]\\d+)?")
+    private val LEADING_QUANTITY = Regex("^\\s*\\d+([.,]\\d+)?\\s*(ml|kg|g|cm|mm|min|h|°c)?\\s*", RegexOption.IGNORE_CASE)
+    private val TRAILING_QUANTITY = Regex("\\s*\\d+([.,]\\d+)?\\s*(ml|kg|g|cm|mm|min|°c)?\\s*$", RegexOption.IGNORE_CASE)
 
     private fun detectType(text: String): FeedType? {
         val t = text.lowercase(Locale.ROOT)
@@ -99,6 +118,11 @@ object CsvHelper {
                 FeedType.BREAST_MILK
             containsAny(t, "artificiel", "formule", "formula", "poudre", "préparation", "preparation", "industriel", "biberon") ->
                 FeedType.FORMULA
+            containsAny(t, "médicament", "medicament", "medication", "medicine", "vitamine", "vitamin", "inexium") ->
+                FeedType.MEDICATION
+            containsAny(t, "température", "temperature", "fièvre", "fever") -> FeedType.TEMPERATURE
+            containsAny(t, "poids", "weight", "pesée", "balance") -> FeedType.WEIGHT
+            containsAny(t, "taille", "height", "longueur", "length") -> FeedType.HEIGHT
             else -> null
         }
     }
@@ -107,17 +131,17 @@ object CsvHelper {
         keywords.any { text.contains(it) }
 
     fun toCsv(feeds: List<Feed>, zone: ZoneId = ZoneId.systemDefault()): String {
-        val sb = StringBuilder("date;quantite_ml;note\n")
+        val sb = StringBuilder("date;quantite;note;type\n")
         for (feed in feeds) {
             val dateTime = Instant.ofEpochMilli(feed.timestamp)
                 .atZone(zone)
                 .toLocalDateTime()
                 .format(EXPORT_FORMAT)
-            sb.append(dateTime).append(';').append(feed.amountMl)
+            sb.append(dateTime).append(';').append(feed.amountMl).append(';')
             if (feed.note.isNotBlank()) {
-                sb.append(';').append(escape(feed.note))
+                sb.append(escape(feed.note)).append(';')
             }
-            sb.append('\n')
+            sb.append(feed.type.name).append('\n')
         }
         return sb.toString()
     }

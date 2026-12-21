@@ -118,4 +118,44 @@
 
     <string name="time_format">HH:mm</string>
     <string name="datetime_format">dd/MM/yyyy HH:mm</string>
+
+    <string name="type_nursing">Tétée</string>
+    <string name="type_medication">Médicament</string>
+    <string name="type_temperature">Température</string>
+    <string name="type_weight">Poids</string>
+    <string name="type_height">Taille</string>
+    <string name="type_formula_short">🍼 Bib</string>
+    <string name="type_breast_short">🤱 Sein</string>
+    <string name="type_pumped_short">💧 Tiré</string>
+    <string name="type_diaper_short">🧷 Couche</string>
+    <string name="type_sleep_short">😴 Sommeil</string>
+    <string name="type_nursing_short">🤱 Tétée</string>
+    <string name="type_medication_short">💊 Médic.</string>
+    <string name="type_temperature_short">🌡️ Temp.</string>
+    <string name="type_weight_short">⚖️ Poids</string>
+    <string name="type_height_short">📏 Taille</string>
+
+    <string name="quick_nursing">Tétée</string>
+    <string name="quick_med">Médic.</string>
+    <string name="quick_temp">Temp.</string>
+    <string name="quick_weight">Poids</string>
+
+    <string name="nav_journal">Journal</string>
+    <string name="nav_stats">Stats</string>
+    <string name="nav_settings">Réglages</string>
+
+    <string name="medication_name_hint">Nom du médicament</string>
+    <string name="amount_dose_hint">Dose (ml)</string>
+    <string name="temperature_hint">Température (°C)</string>
+    <string name="weight_hint">Poids (kg)</string>
+    <string name="height_hint">Taille (cm)</string>
+    <string name="nursing_side_title">Côté de la tétée</string>
+    <string name="nursing_side_left">Gauche</string>
+    <string name="nursing_side_right">Droit</string>
+    <string name="nursing_side_both">Les deux</string>
+    <string name="nursing_started">Tétée démarrée</string>
+    <string name="nursing_stopped">Tétée enregistrée</string>
+    <string name="nursing_running">🤱 Tétée en cours · %1$s</string>
+    <string name="nursing_summary">🤱 Tétées : %1$d fois, %2$s</string>
+    <string name="medication_summary">💊 %1$d médicament(s)</string>
 </resources>

@@ -96,10 +96,13 @@ class QuickAddWidget : AppWidgetProvider() {
 
         private fun lastFeedText(context: Context, last: Feed?): String {
             if (last == null) return context.getString(R.string.widget_last_feed_none)
-            val amount = if (last.type == FeedType.DIAPER) {
-                last.amountMl.toString()
-            } else {
-                "${last.amountMl} ml"
+            val amount = when (last.type) {
+                FeedType.DIAPER -> last.amountMl.toString()
+                FeedType.SLEEP, FeedType.NURSING -> Formats.duration(last.amountMl)
+                FeedType.TEMPERATURE -> Formats.temperature(last.amountMl)
+                FeedType.WEIGHT -> Formats.weight(last.amountMl)
+                FeedType.HEIGHT -> Formats.height(last.amountMl)
+                else -> "${last.amountMl} ml"
             }
             val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(last.timestamp))
             return context.getString(

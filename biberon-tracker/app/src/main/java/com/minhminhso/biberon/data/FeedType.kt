@@ -8,7 +8,12 @@ enum class FeedType {
     BREAST_MILK,
     PUMPED,
     DIAPER,
-    SLEEP;
+    SLEEP,
+    NURSING,
+    MEDICATION,
+    TEMPERATURE,
+    WEIGHT,
+    HEIGHT;
 
     fun labelRes(): Int = when (this) {
         FORMULA -> R.string.type_formula
@@ -16,5 +21,16 @@ enum class FeedType {
         PUMPED -> R.string.type_pumped
         DIAPER -> R.string.type_diaper
         SLEEP -> R.string.type_sleep
+        NURSING -> R.string.type_nursing
+        MEDICATION -> R.string.type_medication
+        TEMPERATURE -> R.string.type_temperature
+        WEIGHT -> R.string.type_weight
+        HEIGHT -> R.string.type_height
     }
+
+    val isMilk: Boolean
+        get() = this == FORMULA || this == BREAST_MILK || this == PUMPED
+
+    val isFeed: Boolean
+        get() = isMilk || this == NURSING
 }

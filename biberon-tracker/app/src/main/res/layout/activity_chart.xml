@@ -97,8 +97,34 @@
                 android:text="😴 Sommeil"
                 android:textColor="#616161"
                 android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/chip_nursing"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/pill_normal"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="8dp"
+                android:text="🤱 Tétées"
+                android:textColor="#616161"
+                android:textSize="13sp" />
         </LinearLayout>
     </HorizontalScrollView>
+
+    <TextView
+        android:id="@+id/text_measurements"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/pill_normal"
+        android:gravity="center"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:textColor="#37474F"
+        android:textSize="13sp"
+        android:visibility="gone" />
 
     <LinearLayout
         android:layout_width="match_parent"

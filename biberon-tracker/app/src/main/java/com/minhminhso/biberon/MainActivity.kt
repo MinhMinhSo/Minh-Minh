@@ -111,6 +111,24 @@ class MainActivity : AppCompatActivity() {
         binding.tabDiaper.setOnClickListener { setHistoryFilter(FeedType.DIAPER) }
         binding.tabSleep.setOnClickListener { setHistoryFilter(FeedType.SLEEP) }
         binding.btnQuickSleep.setOnClickListener { toggleSleep() }
+        binding.btnQuickNursing.setOnClickListener { toggleNursing() }
+        binding.btnQuickMed.setOnClickListener { showAddDialog(FeedType.MEDICATION) }
+        binding.btnQuickTemp.setOnClickListener { showAddDialog(FeedType.TEMPERATURE) }
+        binding.btnQuickWeight.setOnClickListener { showAddDialog(FeedType.WEIGHT) }
+
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_stats -> {
+                    startActivity(Intent(this, ChartActivity::class.java))
+                    false
+                }
+                R.id.nav_settings -> {
+                    startActivity(Intent(this, AccountActivity::class.java))
+                    false
+                }
+                else -> true
+            }
+        }
 
         lifecycleScope.launch {
             repository.withEmptyUuid().forEach { feed ->
@@ -121,7 +139,7 @@ class MainActivity : AppCompatActivity() {
                 adapter.submitList(buildHistoryRows(feeds, historyFilter))
                 binding.textEmpty.visibility = if (feeds.isEmpty()) View.VISIBLE else View.GONE
                 binding.recyclerFeed.visibility = if (feeds.isEmpty()) View.GONE else View.VISIBLE
-                refreshReminderStatus(feeds.firstOrNull { it.type != FeedType.SLEEP && it.type != FeedType.DIAPER })
+                refreshReminderStatus(feeds.firstOrNull { it.type.isFeed })
             }
         }
 
@@ -134,6 +152,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         updateSyncBanner()
         refreshSleepStatus()
+        refreshNursingStatus()
     }
 
     private fun updateSyncBanner() {
@@ -213,6 +232,20 @@ class MainActivity : AppCompatActivity() {
         if (sleeps.isNotEmpty()) {
             parts.add(getString(R.string.sleep_summary, Formats.duration(sleeps.sumOf { it.amountMl }), sleeps.size))
         }
+        val nursings = dayFeeds.filter { it.type == FeedType.NURSING }
+        if (nursings.isNotEmpty()) {
+            parts.add(
+                getString(
+                    R.string.nursing_summary,
+                    nursings.size,
+                    Formats.duration(nursings.sumOf { it.amountMl })
+                )
+            )
+        }
+        val medications = dayFeeds.filter { it.type == FeedType.MEDICATION }
+        if (medications.isNotEmpty()) {
+            parts.add(getString(R.string.medication_summary, medications.size))
+        }
         return if (parts.isEmpty()) getString(R.string.day_no_entries) else parts.joinToString("\n")
     }
 
@@ -288,9 +321,21 @@ class MainActivity : AppCompatActivity() {
             FeedType.PUMPED -> dialogBinding.radioPumped.isChecked = true
             FeedType.DIAPER -> dialogBinding.radioDiaper.isChecked = true
             FeedType.SLEEP -> dialogBinding.radioSleep.isChecked = true
+            FeedType.NURSING -> dialogBinding.radioNursing.isChecked = true
+            FeedType.MEDICATION -> dialogBinding.radioMedication.isChecked = true
+            FeedType.TEMPERATURE -> dialogBinding.radioTemperature.isChecked = true
+            FeedType.WEIGHT -> dialogBinding.radioWeight.isChecked = true
+            FeedType.HEIGHT -> dialogBinding.radioHeight.isChecked = true
         }
         configureTypeUi(dialogBinding)
-        dialogBinding.radioGroupType.setOnCheckedChangeListener { _, _ ->
+        dialogBinding.radioGroupType.setOnCheckedChangeListener { _, checkedId ->
+            if (checkedId == -1) return@setOnCheckedChangeListener
+            dialogBinding.radioGroupType2.clearCheck()
+            configureTypeUi(dialogBinding)
+        }
+        dialogBinding.radioGroupType2.setOnCheckedChangeListener { _, checkedId ->
+            if (checkedId == -1) return@setOnCheckedChangeListener
+            dialogBinding.radioGroupType.clearCheck()
             configureTypeUi(dialogBinding)
         }
 
@@ -328,19 +373,33 @@ class MainActivity : AppCompatActivity() {
                     R.id.radio_pumped -> FeedType.PUMPED
                     R.id.radio_diaper -> FeedType.DIAPER
                     R.id.radio_sleep -> FeedType.SLEEP
-                    else -> FeedType.FORMULA
+                    else -> when (dialogBinding.radioGroupType2.checkedRadioButtonId) {
+                        R.id.radio_nursing -> FeedType.NURSING
+                        R.id.radio_medication -> FeedType.MEDICATION
+                        R.id.radio_temperature -> FeedType.TEMPERATURE
+                        R.id.radio_weight -> FeedType.WEIGHT
+                        R.id.radio_height -> FeedType.HEIGHT
+                        else -> FeedType.FORMULA
+                    }
                 }
-                val amount = dialogBinding.editAmount.text?.toString()?.trim()?.toIntOrNull() ?: 0
+                val raw = dialogBinding.editAmount.text?.toString()?.trim()?.replace(',', '.') ?: ""
+                val amount = when (type) {
+                    FeedType.TEMPERATURE -> (raw.toDoubleOrNull()?.times(10))?.toInt() ?: 0
+                    FeedType.WEIGHT -> (raw.toDoubleOrNull()?.times(1000))?.toInt() ?: 0
+                    FeedType.HEIGHT -> (raw.toDoubleOrNull()?.times(10))?.toInt() ?: 0
+                    else -> raw.toDoubleOrNull()?.toInt() ?: 0
+                }
                 if (amount > 0) {
-                    val note = if (type == FeedType.DIAPER) {
-                        when (dialogBinding.radioGroupDiaperState.checkedRadioButtonId) {
+                    val note = when (type) {
+                        FeedType.DIAPER -> when (dialogBinding.radioGroupDiaperState.checkedRadioButtonId) {
                             R.id.radio_state_dirty -> getString(R.string.diaper_dirty)
                             R.id.radio_state_mixed -> getString(R.string.diaper_mixed)
                             R.id.radio_state_dry -> getString(R.string.diaper_dry)
                             else -> getString(R.string.diaper_wet)
                         }
-                    } else {
-                        ""
+                        FeedType.MEDICATION ->
+                            dialogBinding.editNote.text?.toString()?.trim().orEmpty()
+                        else -> ""
                     }
                     saveFeed(Feed(timestamp = calendar.timeInMillis, amountMl = amount, note = note, type = type))
                 } else {
@@ -352,21 +411,59 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun configureTypeUi(dialogBinding: DialogAddFeedBinding) {
-        when (dialogBinding.radioGroupType.checkedRadioButtonId) {
+        val checkedId = if (dialogBinding.radioGroupType.checkedRadioButtonId != -1) {
+            dialogBinding.radioGroupType.checkedRadioButtonId
+        } else {
+            dialogBinding.radioGroupType2.checkedRadioButtonId
+        }
+        when (checkedId) {
             R.id.radio_diaper -> {
                 dialogBinding.amountLayout.hint = getString(R.string.count_hint)
                 dialogBinding.labelDiaperState.visibility = View.VISIBLE
                 dialogBinding.radioGroupDiaperState.visibility = View.VISIBLE
+                dialogBinding.noteLayout.visibility = View.GONE
             }
             R.id.radio_sleep -> {
                 dialogBinding.amountLayout.hint = getString(R.string.sleep_duration_hint)
                 dialogBinding.labelDiaperState.visibility = View.GONE
                 dialogBinding.radioGroupDiaperState.visibility = View.GONE
+                dialogBinding.noteLayout.visibility = View.GONE
+            }
+            R.id.radio_nursing -> {
+                dialogBinding.amountLayout.hint = getString(R.string.sleep_duration_hint)
+                dialogBinding.labelDiaperState.visibility = View.GONE
+                dialogBinding.radioGroupDiaperState.visibility = View.GONE
+                dialogBinding.noteLayout.visibility = View.GONE
+            }
+            R.id.radio_medication -> {
+                dialogBinding.amountLayout.hint = getString(R.string.amount_dose_hint)
+                dialogBinding.labelDiaperState.visibility = View.GONE
+                dialogBinding.radioGroupDiaperState.visibility = View.GONE
+                dialogBinding.noteLayout.visibility = View.VISIBLE
+            }
+            R.id.radio_temperature -> {
+                dialogBinding.amountLayout.hint = getString(R.string.temperature_hint)
+                dialogBinding.labelDiaperState.visibility = View.GONE
+                dialogBinding.radioGroupDiaperState.visibility = View.GONE
+                dialogBinding.noteLayout.visibility = View.GONE
+            }
+            R.id.radio_weight -> {
+                dialogBinding.amountLayout.hint = getString(R.string.weight_hint)
+                dialogBinding.labelDiaperState.visibility = View.GONE
+                dialogBinding.radioGroupDiaperState.visibility = View.GONE
+                dialogBinding.noteLayout.visibility = View.GONE
+            }
+            R.id.radio_height -> {
+                dialogBinding.amountLayout.hint = getString(R.string.height_hint)
+                dialogBinding.labelDiaperState.visibility = View.GONE
+                dialogBinding.radioGroupDiaperState.visibility = View.GONE
+                dialogBinding.noteLayout.visibility = View.GONE
             }
             else -> {
                 dialogBinding.amountLayout.hint = getString(R.string.amount_hint)
                 dialogBinding.labelDiaperState.visibility = View.GONE
                 dialogBinding.radioGroupDiaperState.visibility = View.GONE
+                dialogBinding.noteLayout.visibility = View.GONE
             }
         }
     }
@@ -406,6 +503,7 @@ class MainActivity : AppCompatActivity() {
         QuickAddWidget.updateAll(this, repository.latestMilk())
         refreshReminderStatus(latestMilk)
         refreshSleepStatus()
+        refreshNursingStatus()
         trySync()
     }
 
@@ -438,6 +536,56 @@ class MainActivity : AppCompatActivity() {
         } else {
             binding.textSleepStatus.visibility = View.GONE
             binding.textQuickSleepLabel.text = getString(R.string.quick_sleep)
+        }
+    }
+
+    private fun toggleNursing() {
+        val running = SleepTracker.runningNursing(this)
+        if (running != null) {
+            stopNursing()
+        } else {
+            val sides = arrayOf(
+                getString(R.string.nursing_side_left),
+                getString(R.string.nursing_side_right),
+                getString(R.string.nursing_side_both)
+            )
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.nursing_side_title)
+                .setItems(sides) { _, which ->
+                    SleepTracker.startNursing(this, sides[which])
+                    Toast.makeText(this, R.string.nursing_started, Toast.LENGTH_SHORT).show()
+                    refreshNursingStatus()
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun stopNursing() {
+        val stopped = SleepTracker.stopNursing(this) ?: return
+        val (start, side) = stopped
+        val minutes = ((System.currentTimeMillis() - start) / 60000L).toInt().coerceAtLeast(1)
+        lifecycleScope.launch {
+            repository.add(
+                Feed(timestamp = start, amountMl = minutes, note = side, type = FeedType.NURSING),
+                SyncManager.userEmail() ?: ""
+            )
+            Toast.makeText(this@MainActivity, R.string.nursing_stopped, Toast.LENGTH_SHORT).show()
+            refreshAfterDataChange()
+        }
+    }
+
+    private fun refreshNursingStatus() {
+        val running = SleepTracker.runningNursing(this)
+        if (running != null) {
+            val (start, _) = running
+            val minutes = ((System.currentTimeMillis() - start) / 60000L).toInt().coerceAtLeast(1)
+            binding.textNursingStatus.text = getString(R.string.nursing_running, Formats.duration(minutes))
+            binding.textNursingStatus.visibility = View.VISIBLE
+            binding.textQuickNursingLabel.text = getString(R.string.quick_wake)
+        } else {
+            binding.textNursingStatus.visibility = View.GONE
+            binding.textQuickNursingLabel.text = getString(R.string.quick_nursing)
         }
     }
 
