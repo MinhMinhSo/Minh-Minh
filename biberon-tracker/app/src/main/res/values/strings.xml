@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Biberons Bébé</string>
+
+    <string name="last_feed_at">Dernier biberon : %1$s</string>
+    <string name="no_feed_yet">Aucun biberon enregistré</string>
+    <string name="next_reminder_at">Prochain rappel : %1$s</string>
+    <string name="reminder_off">Rappel désactivé</string>
+    <string name="reminder_imminent">Rappel imminent…</string>
+
+    <string name="empty_list">Aucun biberon pour le moment.\nAppuyez sur + pour en ajouter un.</string>
+
+    <string name="add_feed_title">Nouveau biberon</string>
+    <string name="amount_hint">Quantité (ml)</string>
+    <string name="time_label">Heure de la prise</string>
+    <string name="save">Enregistrer</string>
+    <string name="cancel">Annuler</string>
+    <string name="amount_invalid">Indiquez une quantité en ml</string>
+
+    <string name="menu_import">Importer CSV / Excel</string>
+    <string name="menu_export">Exporter en CSV</string>
+    <string name="menu_reminder">Régler le rappel</string>
+    <string name="menu_chart">Graphiques</string>
+    <string name="menu_account">Compte &amp; partage</string>
+
+    <string name="sync_banner">Connectez-vous pour partager les données avec un autre parent</string>
+
+    <string name="account_setup_needed">La synchronisation n\'est pas encore configurée : créez un projet Firebase (gratuit) et renseignez firebaseApiKey, firebaseProjectId et firebaseAppId dans biberon-tracker/gradle.properties, puis recompilez l\'application. Voir le README du dépôt.</string>
+    <string name="account_login_help">Connectez-vous avec le même compte sur les deux téléphones, puis partagez un code de famille pour voir et saisir les mêmes données.</string>
+    <string name="account_email">E-mail</string>
+    <string name="account_password">Mot de passe (6 caractères min.)</string>
+    <string name="account_login">Se connecter</string>
+    <string name="account_signup">Créer un compte</string>
+    <string name="account_invalid_input">Renseignez un e-mail valide et un mot de passe de 6 caractères minimum</string>
+    <string name="account_auth_error">Échec : %1$s</string>
+    <string name="family_none_help">Partage en direct : créez un code et donnez-le à l’autre téléphone (WhatsApp, SMS…), ou rejoignez son code. Les saisies se synchronisent automatiquement tant que l’appli est ouverte.</string>
+    <string name="btn_create_family">Créer un code de partage</string>
+    <string name="join_hint">Code de partage (6 caractères)</string>
+    <string name="btn_join_family">Rejoindre</string>
+    <string name="family_joined_help">Partage en direct actif — code à saisir sur l’autre téléphone :</string>
+    <string name="btn_leave_family">Quitter cette famille</string>
+    <string name="btn_signout">Se déconnecter</string>
+    <string name="family_created">Code de partage créé : %1$s</string>
+    <string name="family_joined">Famille rejointe ✓</string>
+    <string name="family_not_found">Code de partage introuvable</string>
+    <string name="sync_error">Synchronisation impossible, réessayez plus tard</string>
+
+    <string name="chart_filter_all">Tous</string>
+    <string name="chart_period_week">Semaine</string>
+    <string name="chart_period_month">Mois</string>
+    <string name="chart_stats">moy %1$d · min %2$d · max %3$d</string>
+    <string name="chart_range">%1$s – %2$s</string>
+    <string name="chart_title_all">Volumes de lait</string>
+    <string name="unit_ml">ml</string>
+    <string name="unit_times">fois</string>
+    <string name="unit_diapers">couche(s)</string>
+    <string name="day_no_entries">Aucune prise</string>
+
+    <string name="type_label">Type de prise</string>
+    <string name="type_formula">Lait artificiel</string>
+    <string name="type_breast">Lait maternel</string>
+    <string name="type_pumped">Tirage de lait</string>
+    <string name="type_diaper">Couche</string>
+    <string name="type_sleep">Sommeil</string>
+    <string name="count_hint">Nombre</string>
+    <string name="sleep_duration_hint">Durée (minutes)</string>
+    <string name="diaper_state_label">État de la couche</string>
+    <string name="diaper_wet">Mouillée</string>
+    <string name="diaper_dirty">Sale</string>
+    <string name="diaper_mixed">Mixte</string>
+    <string name="diaper_dry">Sèche</string>
+    <string name="sleep_started">Sommeil démarré 😴</string>
+    <string name="sleep_stopped">Sommeil enregistré ✓</string>
+    <string name="sleep_running">😴 Sommeil en cours depuis %1$s</string>
+    <string name="quick_sleep">Sommeil</string>
+    <string name="quick_wake">Réveil</string>
+    <string name="unit_min">min</string>
+    <string name="sleep_summary">😴 A dormi %1$s, %2$d fois</string>
+
+
+    <string name="chart_subtitle">Volumes par jour sur les 14 derniers jours</string>
+    <string name="chart_no_data">Pas encore de données</string>
+    <string name="chart_today">Aujourd\'hui : %1$d ml artificiel · %2$d ml maternel · %3$d ml tirés</string>
+    <string name="legend_formula">Artificiel</string>
+    <string name="legend_breast">Maternel</string>
+    <string name="legend_pumped">Tiré</string>
+    <string name="legend_diaper">Couche</string>
+
+    <string name="widget_last_feed_none">Pas de prise enregistrée</string>
+    <string name="widget_last_feed">Dernier : %1$s · %2$s · %3$s</string>
+    <string name="widget_name">Saisie rapide biberon</string>
+    <string name="widget_description">Enregistrer un biberon, un allaitement ou un tirage en un appui</string>
+    <string name="widget_elapsed">Il y a %1$s</string>
+    <string name="widget_sleep_start">😴 Sieste</string>
+    <string name="widget_sleep_stop">😴 Réveil</string>
+    <string name="widget_sleep_running">😴 Sieste en cours · %1$s</string>
+
+    <string name="import_done">%1$d prise(s) importée(s)</string>
+    <string name="import_empty">Aucune ligne valide trouvée dans le fichier</string>
+    <string name="import_error">Impossible de lire le fichier : %1$s</string>
+    <string name="export_done">Export terminé</string>
+    <string name="export_error">Impossible d\'écrire le fichier</string>
+
+    <string name="delete_title">Supprimer ce biberon ?</string>
+    <string name="delete">Supprimer</string>
+
+    <string name="reminder_title">Rappel</string>
+    <string name="reminder_hours">Heures</string>
+    <string name="reminder_minutes">Minutes</string>
+    <string name="reminder_help">Le rappel se déclenche après ce délai suivant le dernier biberon enregistré. Laissez 0 h 00 pour désactiver.</string>
+    <string name="reminder_saved">Rappel mis à jour</string>
+    <string name="reminder_saved_no_exact">Rappel enregistré. Autorisez les alarmes exactes pour plus de précision.</string>
+
+    <string name="notification_title">C\'est l\'heure du biberon</string>
+    <string name="notification_text">Pensez à donner à boire à bébé</string>
+    <string name="channel_name">Rappels de biberon</string>
+    <string name="notif_permission_needed">Autorisez les notifications pour recevoir les rappels</string>
+
+    <string name="time_format">HH:mm</string>
+    <string name="datetime_format">dd/MM/yyyy HH:mm</string>
+
+    <string name="type_nursing">Tétée</string>
+    <string name="type_medication">Médicament</string>
+    <string name="type_temperature">Température</string>
+    <string name="type_weight">Poids</string>
+    <string name="type_height">Taille</string>
+    <string name="type_formula_short">🍼 Bib</string>
+    <string name="type_breast_short">🤱 Sein</string>
+    <string name="type_pumped_short">💧 Tiré</string>
+    <string name="type_diaper_short">🧷 Couche</string>
+    <string name="type_sleep_short">😴 Sommeil</string>
+    <string name="type_nursing_short">🤱 Tétée</string>
+    <string name="type_medication_short">💊 Médic.</string>
+    <string name="type_temperature_short">🌡️ Temp.</string>
+    <string name="type_weight_short">⚖️ Poids</string>
+    <string name="type_height_short">📏 Taille</string>
+
+    <string name="quick_nursing">Tétée</string>
+    <string name="quick_med">Médic.</string>
+    <string name="quick_temp">Temp.</string>
+    <string name="quick_weight">Poids</string>
+
+    <string name="nav_journal">Journal</string>
+    <string name="nav_stats">Stats</string>
+    <string name="nav_settings">Réglages</string>
+
+    <string name="medication_name_hint">Nom du médicament</string>
+    <string name="amount_dose_hint">Dose (ml)</string>
+    <string name="temperature_hint">Température (°C)</string>
+    <string name="weight_hint">Poids (kg)</string>
+    <string name="height_hint">Taille (cm)</string>
+    <string name="nursing_side_title">Côté de la tétée</string>
+    <string name="nursing_side_left">Gauche</string>
+    <string name="nursing_side_right">Droit</string>
+    <string name="nursing_side_both">Les deux</string>
+    <string name="nursing_started">Tétée démarrée</string>
+    <string name="nursing_stopped">Tétée enregistrée</string>
+    <string name="nursing_running">🤱 Tétée en cours · %1$s</string>
+    <string name="nursing_summary">🤱 Tétées : %1$d fois, %2$s</string>
+    <string name="medication_summary">💊 %1$d médicament(s)</string>
+
+    <string name="analysis_title">🔮 Analyses</string>
+    <string name="analysis_next_feed">🍼 Prochain biberon probable : ~%1$s (toutes les %2$s)</string>
+    <string name="analysis_wake_sleeping">😴 Réveil probable : ~%1$s (siestes de %2$s en médiane)</string>
+    <string name="analysis_wake_morning">😴 Réveil du matin habituel : ~%1$s</string>
+    <string name="analysis_habits">⏰ Biberons habituels : %1$s</string>
+    <string name="channel_predictions">Analyses prédictives</string>
+    <string name="notif_pred_feed_title">Moment possible du biberon</string>
+    <string name="notif_pred_feed_text">D’après les derniers jours, un biberon est probable en ce moment</string>
+    <string name="notif_pred_wake_title">Réveil possible</string>
+    <string name="notif_pred_wake_text">D’après les siestes récentes, bébé pourrait se réveiller</string>
+
+    <string name="import_preview_title">Prévisualiser l’import</string>
+    <string name="import_hint">Touchez le type d’une ligne pour le corriger, ou la ligne pour l’exclure / la réinclure.</string>
+    <string name="import_selected">Importer (%1$d)</string>
+    <string name="import_all_include">✓ Tout inclure</string>
+    <string name="import_exclude">⛔ Exclure cette ligne</string>
+    <string name="import_row_type_title">Type de la ligne</string>
+    <string name="import_type_unknown">— à choisir —</string>
+
+    <string name="share_section_title">📤 Partage simple (sans compte)</string>
+    <string name="share_section_hint">Envoyez le fichier de données à l’autre parent (WhatsApp, e-mail…) : il l’importe en quelques secondes avec le bouton ci-dessous. Répétez l’opération pour échanger les dernières saisies.</string>
+    <string name="share_data_button">📤 Partager mes données</string>
+    <string name="share_import_button">📥 Importer un fichier reçu</string>
+    <string name="share_chooser_title">Envoyer les données via</string>
+    <string name="share_email_subject">Données Biberons Bébé</string>
+    <string name="family_left">Vous avez quitté le partage</string>
+</resources>
