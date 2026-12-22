@@ -177,4 +177,11 @@
     <string name="import_exclude">⛔ Exclure cette ligne</string>
     <string name="import_row_type_title">Type de la ligne</string>
     <string name="import_type_unknown">— à choisir —</string>
+
+    <string name="share_section_title">📤 Partage simple (sans compte)</string>
+    <string name="share_section_hint">Envoyez le fichier de données à l’autre parent (WhatsApp, e-mail…) : il l’importe en quelques secondes avec le bouton ci-dessous. Répétez l’opération pour échanger les dernières saisies.</string>
+    <string name="share_data_button">📤 Partager mes données</string>
+    <string name="share_import_button">📥 Importer un fichier reçu</string>
+    <string name="share_chooser_title">Envoyer les données via</string>
+    <string name="share_email_subject">Données Biberons Bébé</string>
 </resources>
