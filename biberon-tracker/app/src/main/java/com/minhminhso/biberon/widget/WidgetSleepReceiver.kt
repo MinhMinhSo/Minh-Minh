@@ -8,9 +8,11 @@ import com.minhminhso.biberon.data.Feed
 import com.minhminhso.biberon.data.FeedRepository
 import com.minhminhso.biberon.data.FeedType
 import com.minhminhso.biberon.data.SleepTracker
+import com.minhminhso.biberon.sync.LiveSync
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 class WidgetSleepReceiver : BroadcastReceiver() {
 
@@ -25,13 +27,18 @@ class WidgetSleepReceiver : BroadcastReceiver() {
                 if (start != null) {
                     val minutes =
                         ((System.currentTimeMillis() - start) / 60000L).toInt().coerceAtLeast(1)
-                    FeedRepository(dao).add(
-                        Feed(timestamp = start, amountMl = minutes, type = FeedType.SLEEP),
-                        ""
+                    val entry = Feed(
+                        timestamp = start,
+                        amountMl = minutes,
+                        type = FeedType.SLEEP,
+                        uuid = UUID.randomUUID().toString()
                     )
+                    FeedRepository(dao).add(entry, "")
+                    LiveSync.publishUpsert(appContext, entry)
                 } else {
                     SleepTracker.start(appContext)
                 }
+                LiveSync.start(appContext)
                 QuickAddWidget.updateAll(appContext, dao.latestMilk())
             } finally {
                 pendingResult.finish()

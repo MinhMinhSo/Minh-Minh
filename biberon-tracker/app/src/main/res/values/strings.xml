@@ -33,11 +33,11 @@
     <string name="account_signup">Créer un compte</string>
     <string name="account_invalid_input">Renseignez un e-mail valide et un mot de passe de 6 caractères minimum</string>
     <string name="account_auth_error">Échec : %1$s</string>
-    <string name="family_none_help">Créez un code de partage et donnez-le à l\'autre personne, ou rejoignez son code.</string>
+    <string name="family_none_help">Partage en direct : créez un code et donnez-le à l’autre téléphone (WhatsApp, SMS…), ou rejoignez son code. Les saisies se synchronisent automatiquement tant que l’appli est ouverte.</string>
     <string name="btn_create_family">Créer un code de partage</string>
     <string name="join_hint">Code de partage (6 caractères)</string>
     <string name="btn_join_family">Rejoindre</string>
-    <string name="family_joined_help">Code de famille — à saisir sur l\'autre téléphone :</string>
+    <string name="family_joined_help">Partage en direct actif — code à saisir sur l’autre téléphone :</string>
     <string name="btn_leave_family">Quitter cette famille</string>
     <string name="btn_signout">Se déconnecter</string>
     <string name="family_created">Code de partage créé : %1$s</string>
@@ -184,4 +184,5 @@
     <string name="share_import_button">📥 Importer un fichier reçu</string>
     <string name="share_chooser_title">Envoyer les données via</string>
     <string name="share_email_subject">Données Biberons Bébé</string>
+    <string name="family_left">Vous avez quitté le partage</string>
 </resources>

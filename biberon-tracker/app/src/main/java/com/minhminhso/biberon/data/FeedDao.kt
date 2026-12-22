@@ -54,4 +54,7 @@ interface FeedDao {
 
     @Query("UPDATE feeds SET uuid = :uuid WHERE id = :id")
     suspend fun setUuid(id: Long, uuid: String)
+
+    @Query("DELETE FROM feeds WHERE uuid = :uuid")
+    suspend fun deleteByUuid(uuid: String)
 }

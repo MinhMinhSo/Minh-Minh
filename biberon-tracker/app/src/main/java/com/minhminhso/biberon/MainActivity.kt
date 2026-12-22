@@ -37,6 +37,7 @@ import com.minhminhso.biberon.databinding.DialogAddFeedBinding
 import com.minhminhso.biberon.databinding.DialogReminderBinding
 import com.minhminhso.biberon.reminder.PredictionScheduler
 import com.minhminhso.biberon.reminder.ReminderScheduler
+import com.minhminhso.biberon.sync.LiveSync
 import com.minhminhso.biberon.sync.SyncManager
 import com.minhminhso.biberon.ui.FeedAdapter
 import com.minhminhso.biberon.ui.HistoryRow
@@ -151,6 +152,7 @@ class MainActivity : AppCompatActivity() {
 
         handleIntent(intent)
         askForNotificationPermission()
+        LiveSync.start(this)
         lifecycleScope.launch { trySync() }
     }
 
@@ -481,7 +483,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun saveFeed(feed: Feed) {
         lifecycleScope.launch {
-            repository.add(feed, SyncManager.userEmail() ?: "")
+            val withUuid = feed.copy(uuid = feed.uuid.ifBlank { UUID.randomUUID().toString() })
+            repository.add(withUuid, SyncManager.userEmail() ?: "")
+            LiveSync.publishUpsert(this@MainActivity, withUuid)
             refreshAfterDataChange()
         }
     }
@@ -492,6 +496,7 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton(R.string.delete) { _, _ ->
                 lifecycleScope.launch {
                     repository.delete(feed)
+                    LiveSync.publishDelete(this@MainActivity, feed.uuid)
                     refreshAfterDataChange()
                 }
             }
@@ -610,10 +615,15 @@ class MainActivity : AppCompatActivity() {
         val (start, side) = stopped
         val minutes = ((System.currentTimeMillis() - start) / 60000L).toInt().coerceAtLeast(1)
         lifecycleScope.launch {
-            repository.add(
-                Feed(timestamp = start, amountMl = minutes, note = side, type = FeedType.NURSING),
-                SyncManager.userEmail() ?: ""
+            val entry = Feed(
+                timestamp = start,
+                amountMl = minutes,
+                note = side,
+                type = FeedType.NURSING,
+                uuid = UUID.randomUUID().toString()
             )
+            repository.add(entry, SyncManager.userEmail() ?: "")
+            LiveSync.publishUpsert(this@MainActivity, entry)
             Toast.makeText(this@MainActivity, R.string.nursing_stopped, Toast.LENGTH_SHORT).show()
             refreshAfterDataChange()
         }

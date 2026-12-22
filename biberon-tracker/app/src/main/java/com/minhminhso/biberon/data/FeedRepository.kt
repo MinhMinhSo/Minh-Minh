@@ -65,4 +65,8 @@ class FeedRepository(private val dao: FeedDao) {
     suspend fun insert(feed: Feed) {
         dao.insert(feed)
     }
+
+    suspend fun deleteByUuid(uuid: String) {
+        dao.deleteByUuid(uuid)
+    }
 }

@@ -14,6 +14,7 @@ import com.minhminhso.biberon.data.AppDatabase
 import com.minhminhso.biberon.data.CsvHelper
 import com.minhminhso.biberon.data.ExcelParser
 import com.minhminhso.biberon.databinding.ActivityAccountBinding
+import com.minhminhso.biberon.sync.LiveSync
 import com.minhminhso.biberon.sync.SyncManager
 import com.minhminhso.biberon.ui.ImportPreviewActivity
 import com.minhminhso.biberon.ui.ImportPreviewHolder
@@ -106,30 +107,37 @@ class AccountActivity : AppCompatActivity() {
     }
 
     private fun render() {
-        if (!SyncManager.isConfigured()) {
-            binding.textSetup.visibility = View.VISIBLE
+        val configured = SyncManager.isConfigured()
+        binding.textSetup.visibility = if (configured) View.GONE else View.VISIBLE
+
+        if (!configured) {
             binding.layoutLogin.visibility = View.GONE
             binding.layoutAccount.visibility = View.GONE
+            renderFamily(LiveSync.code(this))
             return
         }
-        binding.textSetup.visibility = View.GONE
+
         val user = SyncManager.currentUser()
         if (user == null) {
             binding.layoutLogin.visibility = View.VISIBLE
             binding.layoutAccount.visibility = View.GONE
+            renderFamily("")
         } else {
             binding.layoutLogin.visibility = View.GONE
             binding.layoutAccount.visibility = View.VISIBLE
             binding.textEmail.text = user.email ?: ""
-            val family = syncManager.cachedFamily()
-            if (family == null) {
-                binding.layoutFamilyNone.visibility = View.VISIBLE
-                binding.layoutFamilyJoined.visibility = View.GONE
-            } else {
-                binding.layoutFamilyNone.visibility = View.GONE
-                binding.layoutFamilyJoined.visibility = View.VISIBLE
-                binding.textFamilyCode.text = family
-            }
+            renderFamily(syncManager.cachedFamily())
+        }
+    }
+
+    private fun renderFamily(code: String?) {
+        if (code.isNullOrBlank()) {
+            binding.layoutFamilyNone.visibility = View.VISIBLE
+            binding.layoutFamilyJoined.visibility = View.GONE
+        } else {
+            binding.layoutFamilyNone.visibility = View.GONE
+            binding.layoutFamilyJoined.visibility = View.VISIBLE
+            binding.textFamilyCode.text = code
         }
     }
 
@@ -159,6 +167,12 @@ class AccountActivity : AppCompatActivity() {
     }
 
     private suspend fun createFamily() {
+        if (!SyncManager.isConfigured()) {
+            val code = LiveSync.createFamily(this)
+            Toast.makeText(this, getString(R.string.family_created, code), Toast.LENGTH_LONG).show()
+            render()
+            return
+        }
         try {
             val code = syncManager.createFamily()
             Toast.makeText(this, getString(R.string.family_created, code), Toast.LENGTH_LONG).show()
@@ -174,6 +188,12 @@ class AccountActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.account_invalid_input, Toast.LENGTH_SHORT).show()
             return
         }
+        if (!SyncManager.isConfigured()) {
+            LiveSync.joinFamily(this, code)
+            Toast.makeText(this, R.string.family_joined, Toast.LENGTH_SHORT).show()
+            render()
+            return
+        }
         try {
             syncManager.joinFamily(code)
             Toast.makeText(this, R.string.family_joined, Toast.LENGTH_SHORT).show()
@@ -184,6 +204,12 @@ class AccountActivity : AppCompatActivity() {
     }
 
     private suspend fun leaveFamily() {
+        if (!SyncManager.isConfigured()) {
+            LiveSync.leaveFamily(this)
+            Toast.makeText(this, R.string.family_left, Toast.LENGTH_SHORT).show()
+            render()
+            return
+        }
         try {
             syncManager.leaveFamily()
             render()
